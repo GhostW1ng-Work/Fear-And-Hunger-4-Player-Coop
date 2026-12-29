@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.9.15
+
+- If a guest has a different game language, the mod selects the host's language for the next launch when installed. Save, restart and reconnect. Missing translations and mismatched files still block joining.
+- Automatic delay now limits the guest's playback buffer after a connection interruption. Manual input delay stays unchanged.
+- Update the mod on every PC before playing.
+
+## v1.9.14
+
+- Added automatic detection of custom languages, optional Thai and Indonesian archives for Termina, and English and Russian pack guides.
+
+- Online co-op for 2–4 players, one PC each. Removed local multiplayer, split screen, player windows and local join controls.
+- Added 22 partial translations of the co-op menu and separate menu and game language settings. Both games include Russian. Download Japanese for both games, Korean for Termina, and Spanish, Brazilian Portuguese, Arabic and Catalan for FH1. Added local text import for other languages.
+- Termina includes Brazilian Portuguese game text from JPpraVC and team. For Spanish, French, Thai or Indonesian, place the unchanged original Nexus archive beside Game.exe before launching. Keep its original filename. Select the language in Game language, press OK and restart. The mod checks and imports Spanish Es-ES Fix 1.5.0 (Tsu and Vishra), French v1.5 (Venezzio), Thai 3.2.2 (Alexmercureal) and Bahasa Indonesia Mod 287 (furutaxxx) on Windows using tar.exe. These archives are distributed by their authors. Without them, Spanish and French use the built-in machine translations (MT). German uses MT only. Some graphics and plugin text remain in English.
+- Added checks for mismatched JSON language packs.
+- Adjusted automatic input delay and catch-up after brief interruptions. Fixed a virtual button release that cleared P1 movement.
+- Updated installation guides, translation credits and release packages.
+
 ## v1.9.13
 
 - New cheat: **phase walk** (on / off) - every player walks through walls, to get out when somebody is stuck in one.

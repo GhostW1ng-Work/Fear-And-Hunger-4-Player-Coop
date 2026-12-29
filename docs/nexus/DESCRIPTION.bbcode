@@ -1,59 +1,90 @@
-[size=5][b]Fear & Hunger Co-op: Termina and Fear & Hunger 1 (2-4 players)[/b][/size]
+[size=5][b]Fear & Hunger Online Co-op | Termina and Fear & Hunger 1[/b][/size]
 
-Play [b]Fear & Hunger 2: Termina[/b] or [b]Fear & Hunger 1[/b] together with your friends - up to 4 players. Every player controls their own character: walks around, talks to people, opens their own menu and takes their own turns in battle.
+Explore Prehevil or descend into the dungeons with [b]2–4 players online[/b]. Each player controls a character, talks to NPCs, opens a personal menu and takes their own turns in combat. While a friend reads a book or searches a chest, you can keep exploring.
 
-Based on [url=https://github.com/TheTiranix/rpgmaker-local-coop]rpgmaker-local-coop[/url] by TheTiranix (local co-op for 2 players, MIT license) - extended to 4 players, online play and everything below, made and tested for Termina and Fear & Hunger 1.
+[b]Local co-op and split screen have been removed in v1.9.14.[/b] Each player needs a separate PC and a copy of the same game. Play over LAN or the internet. When the game languages differ, an installed host language is selected for your next launch. Save, restart and reconnect. If the language is missing or your translations differ, install the same pack as the host. Online play is experimental.
 
-[size=4][b]How you can play[/b][/size]
-[list]
-[*][b]On one PC[/b] - keyboard and gamepads. The screen splits when you walk apart (or one shared camera - your choice).
-[*][b]Online[/b] (experimental) - every player on their own PC with their own copy of the game, over the local network or the internet (Radmin VPN / ZeroTier, or a forwarded port).
-[/list]
+[size=4][b]What you can do together[/b][/size]
 
-[size=4][b]Features[/b][/size]
-[list]
-[*][b]Join any time[/b] - press a button on the map and pick a character from the party. Online, a guest can also bring the main character of their own save (level, skills, equipment).
-[*][b]Battles together or apart[/b] - fight the same enemy together, or each one their own battle at the same time. Walk up to a friend's battle and join in. If separate battles give you trouble, the host can switch to battles together.
-[*][b]Don't stop each other online[/b] - every player talks, reads and loots on their own - only they see it and only their character stands still, the others go on walking and doing their own things. Everybody sees the scenes.
-[*][b]Your character is yours in events[/b] - a player's character is never treated as a companion who leaves the party; a trap hurts whoever stepped on it; in Termina each character learns their own Hexen branch and can craft with their own skills.
-[*][b]Your own light and stamina[/b] - every player carries their own torch and has their own running stamina.
-[*][b]Death and soul stones[/b] - a fallen player leaves a body; bring them back with a soul stone. A dead player watches the others' battles.
-[*][b]The protagonist can change[/b] - if the protagonist dies, the next player takes over and the story goes on.
-[*][b]PvP[/b] - attack another player: the game's own body-part battles, cut arms, legs and heads, fights to the death, several sides at once. Kill the protagonist - become the protagonist.
-[*][b]Lots of settings and cheats[/b] - rules for death, revives, PvP, camera, and test cheats.
-[*][b]English and Russian[/b] - the mod and the whole game: the Russian translations are included (Termina by [url=https://github.com/savannstm/fh2-termina-translation]savannstm[/url], Fear & Hunger 1 by khoohatt), one setting switches the language (the game restarts).
-[/list]
+- [b]Join a game in progress.[/b] Take control of a free party member or bring the protagonist from your own save, with their level, skills and equipped gear. The host needs a free party slot for a new character.
+- [b]Fight together or split up.[/b] Join a friend’s fight by walking up to it, or take on different enemies at the same time. Separate battles are experimental.
+- [b]Manage your own light and stamina.[/b] Each player carries a torch and has a separate stamina reserve.
+- [b]Bring friends back.[/b] Use a soul stone at a fallen player’s body. Dead players can spectate battles. The host can allow another player to take over when the protagonist dies.
+- [b]Challenge another player in Termina.[/b] Enable PvP for body-part targeting, severed limbs and lethal fights. Defeat the protagonist in a lethal duel to take their place.
+- [b]Set the rules.[/b] The host chooses death, revival, PvP and cheat settings. Each player can change their own camera with G.
 
-[size=4][b]New in Termina (spoilers)[/b][/size]
-[spoiler]
-[list]
-[*][b]The tower door with several players:[/b] "Only one may leave". Each player chooses what to say - to fight or to end it. If everybody chooses to end it: a new ending, [b]The Fourth Festival[/b].
-[*][b]Sulfur idols:[/b] save the other contestants by defeating their moonscorched forms at their sulfur idols - before they turn. Plan your route: some turn already on day 1.
-[*][b]The top of the tower together:[/b] with every contestant saved or dead, everybody climbs the tower. Per'kele makes all of you an offer - each player decides: join the Sulfur God or kill him. A new ending, [b]The Broken Circle[/b]: the train with everyone who survived, and the ending of every player's character.
-[/list]
-[/spoiler]
+[size=4][b]How to start[/b][/size]
 
-[size=4][b]Installation[/b][/size]
-[list=1]
-[*]Unpack the archive into the game folder (where [b]Game.exe[/b] is) and agree to replace the files. The archive's [b]www[/b] folder goes on top of the game's [b]www[/b] folder.
-[*]Start the game. On the map press [b]X[/b] (or [b]Start[/b] on a gamepad) - player 2 joins. [b]U[/b] / [b]Numpad 0[/b] or [b]Start[/b] on another gamepad - the next one.
-[*]Online: Options > Co-op > Network game (see [i]docs/NETPLAY.md[/i] in the archive).
-[/list]
-[b]Update:[/b] unpack the new version the same way.
-[b]Remove:[/b] delete LookOutsideOnline.js, LocalCoop_FearHunger.js and LocalCoop_Net.js from [i]www/js/plugins[/i]. To restore the game's own main.js too: Steam > Verify integrity of game files.
+1. Back up your saves and www/js/main.js. If you use another mod that replaces main.js, check compatibility before installing.
+2. Extract the ZIP beside [b]Game.exe[/b]. Merge the www folders and replace matching files. Install the same build on every PC.
+3. Choose [b]Host online[/b] on the title screen and load a save. Friends choose [b]Join online[/b], select the host or enter their address, then press [b]I'm ready[/b].
+4. Use [b]Options > Co-op > Network game[/b] to change connection settings. Leave [b]Input delay[/b] on [b]Auto[/b] for adaptive timing. F10 shows network statistics. See docs/NETPLAY.md for LAN, VPN and connection help.
 
-The game's [i]plugins.js[/i] is not changed: the mod's [i]www/js/main.js[/i] is the game's own one plus a few lines that load the co-op plugins.
+Use the same game version, active plugins, game language and translation files on every PC. Play with people you trust. The host shares game state with guests. Quick save uses slot 99 and can overwrite an existing save there.
 
-[size=4][b]Requirements and notes[/b][/size]
-[list]
-[*]Fear & Hunger 2: Termina or Fear & Hunger 1 (Steam versions tested).
-[*]Online, everybody needs the same version of the mod.
-[*]It's a big mod for games made for one player - bugs happen. Please report them on Discord or GitHub.
-[/list]
+[size=4][b]Languages[/b][/size]
+
+[b]English and Russian[/b] are the original co-op interface languages. This release adds [b]40 menu labels in each of 22 more languages[/b].
+
+- Spanish, Brazilian Portuguese, French, German, Italian, Ukrainian, Polish and Turkish
+- Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Indonesian, Vietnamese and Arabic
+- Czech, Hungarian, Dutch, Romanian, Swedish and Finnish
+
+Choose [b]Language[/b] in Co-op settings for your own menus. Some help text, dialogue and messages still appear in English. Font support varies by system.
+
+[b]Game language[/b] covers game dialogue, maps, common events and item text. Add a language by placing its data folder in www/translations, for example www/translations/it-termina/data. See docs/ADD_LANGUAGE.md and docs/ADD_LANGUAGE.ru.md in the archive. Both games use your original English files and include Russian (savannstm for Termina and khoohatt for FH1). Termina includes Brazilian Portuguese game text from JPpraVC and team. For Spanish, French, Thai or Indonesian, place the unchanged original Nexus archive beside Game.exe before launching. Keep its original filename. Select the language in Game language, press OK and restart. The mod checks and imports Spanish Es-ES Fix 1.5.0 (Tsu and Vishra), French v1.5 (Venezzio), Thai 3.2.2 (Alexmercureal) and Bahasa Indonesia Mod 287 (furutaxxx) on Windows using tar.exe. These archives are distributed by their authors. Without them, Spanish and French use the built-in machine translations (MT). German uses MT only. Some graphics and plugin text remain in English. Termina offers Japanese (Golbeza-T) and Korean (222dragon). FH1 offers Spanish (DEAN and Nahu995), Brazilian Portuguese (vitornsc7), Japanese (yktwhowaswho), Arabic (whoismelv1) and Catalan (ksois). Select with Left/Right, press OK and confirm downloads marked ↓. Save and restart. Everyone needs the same game language and files. Options marked [Import] require a separate translation. Extract it outside the game and select its data/System.json. If prompted, OK opens the project page and Cancel proceeds to file selection. Only matched text is imported. Graphics, plugin text and some lines can stay in English. Font support varies.
+
+[size=4][b]Termina spoilers — new paths and endings[/b][/size]
+
+- [b]The Fourth Festival.[/b] At the tower door, each player decides whether to fight or end the festival. If everyone agrees to end it, a new ending opens.
+- [b]Sulfur idols.[/b] Defeat a contestant’s moonscorched form at their idol before they transform. Plan your route carefully. Some contestants turn on day one.
+- [b]The Broken Circle.[/b] Once every contestant is saved or dead, climb the tower together. Each player answers Per'kele’s offer. The new ending follows the survivors on the train and shows how each player’s story ends.
+
+[size=4][b]Updating and removing the mod[/b][/size]
+
+[b]Update[/b] by extracting the new archive over the old one on every PC. The old coop_view.html is unused. You can remove it from www if you installed an earlier version.
+
+[b]Uninstall[/b] by restoring your backed-up www/js/main.js and removing the four mod files from www/js/plugins. Their names are LookOutsideOnline.js, LocalCoop_FearHunger.js, LocalCoop_Net.js and LocalCoop_QuickSave.js. If you used the GitHub installer, follow its uninstall instructions instead.
+
+[size=4][b]Credits and translation projects[/b][/size]
+
+Based on [url=https://github.com/TheTiranix/rpgmaker-local-coop]rpgmaker-local-coop[/url] by [b]TheTiranix[/b]. Expanded by [b]Shestakov Nikolay[/b]. MIT license. The new partial interface translations were generated with AI assistance for this build. Corrections from native speakers are welcome.
+
+Additional translation projects and credits are listed below. Only the languages listed under Game language above are supported directly.
+
+[size=3][b]Fear & Hunger 2: Termina[/b][/size]
+
+- [url=https://github.com/deimos-translations/fh2-termina-translation]Russian[/url] — savannstm / Epic Deimos Translations
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/47]Spanish[/url] — Tsu (SirTsuyoshi) and Vishra (text), Afri and Eutanasio (images)
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/88]Brazilian Portuguese[/url] — JPpraVC, Yogui, Sombra, A772267 and @besouronarrando.bsky.social. [url=https://github.com/joscarmargo/Fear-and-Hunger-2-Termina---Traducao-PT-BR-em-andamento]Separate partial translation[/url] by joscarmargo
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/59]French[/url] — Venezzio (translation), Zera, Torr, Honanachi_, Kalidor, Shelly and Luma (review)
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/118]Italian[/url] — Saikamo (partial beta)
+- [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3008614282]Ukrainian[/url] — Animal? (Steam guide)
+- [url=https://github.com/Golbeza-T/Fear-and-Hunger-2-JPMOD/releases]Japanese[/url] — Golbeza-T
+- [url=https://gall.dcinside.com/mgallery/board/view/?id=happypaintings&no=2088]Korean[/url] — ㅇㅇ (DC Inside post)
+- [url=https://sinnerclownceviri.net/konu/fear-hunger-2-termina-tuerkce-yama-emre.7569/]Turkish[/url] — Emre / SinnerClown
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/104]Thai[/url] — Alex (Alexmercureal)
+- [url=https://www.nexusmods.com/fearandhunger2termina/mods/287]Indonesian[/url] — furutaxxx (AI-assisted)
+- [url=https://canhcutteam.com/games/fear-hunger-2-termina/]Vietnamese[/url] — Cánh Cụt Team
+- [url=https://dedtype.com/localization-fear-and-hunger-2]Arabic[/url] — dedtype
+- [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3365847504]Polish[/url] — gejwin (Steam guide, availability uncertain)
+
+[size=3][b]Fear & Hunger 1[/b][/size]
+
+- Russian — khoohatt
+- [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3133495066]Spanish[/url] — Dean, guide by Pennus Voluminosus
+- [url=https://www.nexusmods.com/fearandhunger/mods/143]Brazilian Portuguese[/url] — Contos do Abismo
+- [url=https://www.nexusmods.com/fearandhunger/mods/32]French[/url] — Futboy and Kiirozakura
+- [url=https://macuapo.itch.io/fear-hunger-traduzione-in-italiano]Italian[/url] — Macuapo
+- [url=https://www.nexusmods.com/fearandhunger/mods/43]Ukrainian[/url] — AyOhBee
+- [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3641885174]Japanese[/url] — yktwhowaswho (project repository)
+- [url=https://gall.dcinside.com/mgallery/board/view/?id=happypaintings&no=858]Korean[/url] — 미물왕 (DC Inside post)
+- [url=https://sinnerclownceviri.net/konu/fear-hunger-tuerkce-yama-swat.6196/]Turkish[/url] — swat / SinnerClown
+- [url=https://www.nexusmods.com/fearandhunger/mods/17]Thai[/url] — Alex (Alexmercureal)
+- [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3051445503]Polish[/url] — St0nek (Steam guide, availability uncertain)
 
 [size=4][b]Links[/b][/size]
-[list]
-[*][b]Discord[/b] (news, help, bug reports, finding players): [url=https://discord.gg/7JTs84Qt6w]discord.gg/7JTs84Qt6w[/url]
-[*][b]GitHub[/b] (full documentation, installer, source): [url=https://github.com/GhostW1ng-Work/Fear-And-Hunger-4-Player-Coop]Fear-And-Hunger-4-Player-Coop[/url]
-[*][b]Support the mod:[/b] [url=https://patreon.com/FlyingFrogs]Patreon[/url] | [url=https://boosty.to/flyingfrogs]Boosty[/url]
-[/list]
+
+- [url=https://discord.gg/7JTs84Qt6w]Discord[/url] — find players, get help and report bugs
+- [url=https://github.com/GhostW1ng-Work/Fear-And-Hunger-4-Player-Coop]GitHub[/url] — source, releases and documentation
+- [url=https://boosty.to/flyingfrogs]Boosty[/url] — support the mod

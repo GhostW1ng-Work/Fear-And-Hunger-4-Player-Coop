@@ -31,11 +31,15 @@ $gamePlayer.reserveTransfer(__mapId, __x, __y, 2, 0);
 $gamePlayer.performTransfer();
 $gamePlayer.refresh();
 var scene = new Scene_Map();
+// The headless scene has no sprites to hide during battle transitions.
+Scene_Map.prototype.startEncounterEffect = function() { this._encounterEffectDuration = this.encounterEffectSpeed(); };
 scene._spriteset = null; scene.addWindow = function() {}; scene._windowLayer = { removeChild: function() {} };
 scene._mapNameWindow = { hide: function() {}, close: function() {} };
 scene.isActive = function() { return true; };
 SceneManager._scene = scene;
-CoopLocal.forceRestore([2]);
+// Local join was removed. Use the same seat restore as a network session.
+window.CoopNet = {active:true, players:[1,2]};
+CoopLocal.forceRestore([2], {2:3});
 function step(b1, b2) {
     apply(1, b1); apply(2, b2);
     Input.update();
@@ -90,3 +94,6 @@ for f in range(FRAMES):
 moved = a.eval('JSON.stringify(CoopLocal.allPlayers().map(function(p){return [p._x,p._y];}))')
 print('in sync after %d frames on map %d; players at %s' % (FRAMES, MAP_ID, moved))
 print('P2 joined in both:', a.eval('!!$gamePlayer2'), b.eval('!!$gamePlayer2'))
+
+if not (a.eval('!!$gamePlayer2') and b.eval('!!$gamePlayer2')):
+    sys.exit('P2 did not join on both peers')

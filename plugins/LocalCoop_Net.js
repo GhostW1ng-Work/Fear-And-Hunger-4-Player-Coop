@@ -39,7 +39,7 @@
  * la pantalla de titulo) eligen Join, escriben la IP y "Connect"; el anfitrion pulsa
  * "Start the network game".
  * En cada PC: WASD o flechas, Z/Espacio/Enter, X/Esc/Retroceso, Shift, o un mando.
- * En la partida en red F6/F7 solo en el anfitrion (ver "F6 / F7"); no hay ventanas F9 ni recarga (F5).
+ * En la partida en red F6/F7 solo en el anfitrion (ver "F6 / F7"); no hay recarga (F5).
  */
 
 (() => {
@@ -312,7 +312,7 @@
 
     // Otros dibujos que piden numeros al azar fuera de Spriteset_Base.update (cada PC dibuja una
     // parte distinta: si tomaran de la semilla comun, los PC se separarian): la luz de
-    // TerraxLighting (parpadeo de las luces, tambien en cada vista de la pantalla dividida) y el
+    // TerraxLighting (parpadeo de las luces) y el
     // grano de pelicula de FilterController.
     function visualOnly(proto, name) {
         const orig = proto && proto[name];
@@ -396,9 +396,9 @@
         87: 'up', 38: 'up', 83: 'down', 40: 'down', 65: 'left', 37: 'left', 68: 'right', 39: 'right',
         90: 'ok', 32: 'ok', 13: 'ok', 88: 'cancel', 27: 'cancel', 8: 'cancel', 16: 'shift'
     };
-    // teclas que siguen funcionando en cada PC: camara (G), zoom (- =), medidor (F10),
+    // teclas que siguen funcionando en cada PC: camara (G), medidor (F10),
     // pantalla (F2 F3 F4), consola (F8)
-    const LOCAL_ONLY = [71, 187, 189, 121, 113, 114, 115, 119];
+    const LOCAL_ONLY = [71, 121, 113, 114, 115, 119];
     const keyState = {};
 
     function onLocalKey(e, down) {
@@ -590,7 +590,7 @@
 
     function quickSaveKey(save, shift) {
         if (!hasQuickSave()) {
-            banner('F6 / F7 are not installed', 'Run install.bat of the mod again', '#ffaa44', 150);
+            banner('F6 / F7 are not installed', 'Reinstall the quick save plugin', '#ffaa44', 150);
             return;
         }
         if (coop.setting('cheats') === false) {
@@ -723,6 +723,43 @@
         return list.length ? Math.max.apply(null, list) : 0;
     }
 
+    // Network pacing is local. Only the host's ordered packets advance the world.
+    const pace = { floor: 0, since: 0, start: 0, empty: 0, stable: 0, misses: 0, recovered: 0 };
+    function resetPacing() {
+        Net.clockAcc = Net.clockLast = 0;
+        Net.queueLow = Net.queueTicks = Net.catchUp = 0;
+        pace.floor = pace.empty = pace.stable = pace.misses = pace.recovered = 0;
+        pace.since = performance.now();
+        pace.start = prof.frame0 = Net.frame;
+    }
+
+    function tuneInputLead(now) {
+        // Count missed deadlines, not empty queues between simulation steps.
+        // A guest sends input only when consuming a packet. A short lead can
+        // therefore throttle both PCs even when individual ping samples are low.
+        if (Net.role !== 'join' || Net.config.delay !== 'auto') {
+            pace.floor = pace.stable = pace.empty = 0;
+            pace.since = now;
+            pace.start = Net.frame;
+            return;
+        }
+        const elapsed = now - pace.since;
+        if (elapsed < 1000) return;
+        const rate = (Net.frame - pace.start) * 1000 / elapsed;
+        if (elapsed < 2000 && rate >= 5 && rate < 57 && pace.empty >= 4) {
+            pace.floor = Math.min(MAX_DELAY, Net.delay + (rate < 45 ? 2 : 1));
+            pace.stable = 0;
+        } else if (rate >= 59 && ++pace.stable >= 12) {
+            pace.floor = Math.max(0, pace.floor - 1);
+            pace.stable = 0;
+        } else if (rate < 59) {
+            pace.stable = 0;
+        }
+        pace.empty = 0;
+        pace.since = now;
+        pace.start = Net.frame;
+    }
+
     function targetDelay() {
         if (Net.config.delay !== 'auto') return Net.config.delay;
         let ms;
@@ -732,7 +769,7 @@
             ms = worstPing(Net.pings);
         }
         const frames = Math.ceil(ms / STEP_MS) + 2;
-        return Math.max(AUTO_MIN_DELAY, Math.min(MAX_DELAY, frames));
+        return Math.max(AUTO_MIN_DELAY, Math.min(MAX_DELAY, Math.max(frames, pace.floor)));
     }
 
     // manda las teclas de este cuadro; si la espera sube, rellena los cuadros de en medio con
@@ -794,7 +831,10 @@
     // siempre. Asi que un invitado solo se queda con ese margen (espera - ping).
     function framesAllowedWaiting() {
         if (Net.role === 'host') return Net.delay + 2;
-        return Math.max(1, Net.delay - Math.ceil((Net.ping || 0) / STEP_MS));
+        // A single timeout raises the input lead for several ping samples.
+        // Don't turn that temporary lead into a permanent playback backlog.
+        const margin = Math.max(1, Net.delay - Math.ceil((Net.ping || 0) / STEP_MS));
+        return Net.config.delay === 'auto' ? Math.min(2, margin) : margin;
     }
 
     // Los cuadros de mas de este cuadro de dibujo. Con la red a tirones la cola sube y baja: eso es el
@@ -841,20 +881,25 @@
         // llegan antes de tiempo esperan: son el margen de Net.delay. Si este PC se ha quedado
         // atras (hay muchos esperando), recupera alguno de mas.
         const now = performance.now();
+        tuneInputLead(now);
         Net.clockAcc += Math.min(250, now - (Net.clockLast || now));
         Net.clockLast = now;
         let steps = 0;
         while (Net.active && Net.clockAcc >= STEP_MS && steps < MAX_CATCH_UP) {
             if (!Net.frames[Net.frame]) {
-                Net.clockAcc = Math.min(Net.clockAcc, STEP_MS); // esperando a la red: no se acumula tiempo
+                pace.empty++;
+                pace.misses++;
+                // Recover brief jitter, never replay seconds of wall time after a disconnect.
+                Net.clockAcc = Math.min(Net.clockAcc, 4 * STEP_MS);
                 break;
             }
-            runFrame();
             Net.clockAcc -= STEP_MS;
+            if (steps > 0) pace.recovered++;
+            runFrame();
             steps++;
         }
         // (muy atras - estuvo parado: minimizado, cargando... -: recupera varios por cuadro de dibujo)
-        catchUpFrames();
+        if (Net.active) catchUpFrames();
         this.renderScene();
         this.requestUpdate();
     };
@@ -1449,8 +1494,12 @@
         const r = Math.round;
         const line = '  logic ' + r(prof.logic / n) + '/' + r(prof.logicMax) + ' ms  draw ' + r(prof.render / n) + '/' + r(prof.renderMax) +
             ' ms  refreshes ' + prof.refresh + ' (' + r(prof.refreshMs) + ' ms, max ' + r(prof.refreshMax) + ')' +
-            (Net.active ? '  net frames ' + (Net.frame - prof.frame0) : '') +
+            (Net.active ? '  net frames ' + (Net.frame - prof.frame0) +
+                '  role ' + Net.role + '  delay ' + Net.delay + ' (' + Net.config.delay + ')' +
+                '  ping ' + (Net.role === 'host' ? Net.peers.filter(p => p.inSession).map(p => p.ping).join('/') : Net.ping) +
+                ' ms  buffer ' + framesWaiting() + '  empty ticks ' + pace.misses + '  extra steps ' + pace.recovered : '') +
             '  events ' + (window.$gameMap && $gameMap._events ? $gameMap._events.length : 0);
+        pace.misses = pace.recovered = 0;
         Object.assign(prof, { logic: 0, logicMax: 0, render: 0, renderMax: 0, n: 0, refresh: 0, refreshMs: 0, refreshMax: 0, frame0: Net.frame });
         return line;
     }
@@ -2890,7 +2939,8 @@
         SceneManager.goto(Scene_Map); // sceneSeq + 1, igual en todos
         coop.setCamera('p' + Net.player);
         // los primeros cuadros despues de la instantanea van sin teclas (el margen de la espera)
-        Net.delay = Math.max(Net.delay, targetDelay());
+        resetPacing();
+        Net.delay = targetDelay();
         for (let f = meta.f; f < meta.f + Net.delay; f++) sendInput(f, 0);
         if (meta.first) {
             banner('Network game: you are P' + Net.player, meta.reason || ('Players: ' + meta.players.map(p => 'P' + p).join(', ')), COLOR_NET, 240);
@@ -2935,7 +2985,7 @@
         Math.random = nativeRandom;
         window.Date = NativeDate;
         coop.setPadCapture(null);
-        coop.setCamera('auto');
+        coop.setCamera('shared');
         Net.hold = null;
         Net.joinQueue = [];
         Net.lost = {};
@@ -3012,23 +3062,45 @@
 
     function helloMessage() {
         const hero = savedHero(Net.config.bring);
-        return { t: 'hello', mod: coop.version, game: gameVersion(), lang: window.$coopGameLang || 'en', hasRu: !!window.$coopHasRu, plugins: activePlugins(), pw: Net.config.password || '',
+        return { t: 'hello', mod: coop.version, game: gameVersion(), lang: window.$coopGameLang || 'en', packId: window.$coopPackId || '', plugins: activePlugins(), pw: Net.config.password || '',
             bring: hero ? { actorId: hero.actorId, name: hero.name, level: hero.level, json: hero.json } : null };
     }
 
     // devuelve por que no puede entrar (o '' si todo coincide)
+    // Only select a local pack. A peer cannot request a file, URL, or live reload.
+    function rejectJoin(msg) {
+        Net.rejected = String(msg.reason || 'Rejected');
+        const lang = msg.lang;
+        if (!Net.active && typeof lang === 'string' && /^[a-z]{2,3}(-[a-z]{2})?$/.test(lang) &&
+            lang !== (window.$coopGameLang || 'en') && /^Different game language:/.test(Net.rejected)) {
+            const packs = window.$coopGamePacks;
+            const installed = lang === 'en' || (packs ? Object.prototype.hasOwnProperty.call(packs,lang) && !!packs[lang] :
+                lang === 'ru' && window.$coopHasRu);
+            if (!installed) {
+                Net.rejected = 'Your game is not translated into ' + lang + '. Install the host translation first.';
+            } else if (coop.setGameLanguage(lang) !== false) {
+                Net.rejected += '. Save, restart and rejoin.';
+                banner('Game language selected: ' + lang, 'Save, restart and rejoin the host.', '#ffcc66', 400);
+                return;
+            } else {
+                Net.rejected = 'Could not save game language. Check write access to www.';
+            }
+        }
+        banner('The host did not let you in', Net.rejected, '#ff5555', 400);
+    }
+
     function helloProblem(msg) {
         if (Net.config.password && msg.pw !== Net.config.password) return 'Wrong password';
         if (msg.mod !== coop.version) return 'Different mod version: host ' + coop.version + ', you ' + msg.mod;
         if (msg.game !== gameVersion()) return 'Different game version (update both copies of the game)';
         // (el juego traducido: otros textos y otros plugins - los mensajes no durarian lo mismo)
         const lang = window.$coopGameLang || 'en', theirLang = msg.lang || 'en';
-        const langName = l => (l === 'ru' ? 'Русский' : 'English');
+        const langName = l => (window.$coopLanguages || {})[l] || String(l).slice(0,16);
         if (theirLang !== lang) {
             // (el menu del mod puede estar en ruso en una copia sin la traduccion del juego)
-            if (lang === 'ru' && msg.hasRu === false) return 'The host plays the game in Russian, your copy of the game is not translated: install the full archive of the mod';
             return 'Different game language: host ' + langName(lang) + ', you ' + langName(theirLang);
         }
+        if ((msg.packId || '') !== (window.$coopPackId || '')) return 'Different translation files. Install the same language pack on both PCs.';
         const mine = activePlugins();
         const theirs = Array.isArray(msg.plugins) ? msg.plugins : [];
         const missing = mine.filter(n => theirs.indexOf(n) < 0);
@@ -3611,9 +3683,7 @@
                 } else if (msg.t === 'note') {
                     banner(String(msg.title || ''), String(msg.sub || ''), '#ffaa44', 300);
                 } else if (msg.t === 'reject') {
-                    Net.rejected = String(msg.reason || 'Rejected');
-                    banner('The host did not let you in', Net.rejected, '#ff5555', 400);
-                    if (msg.lang && window.$coopHasRu && msg.lang !== window.$coopGameLang) coop.setGameLanguage(msg.lang);
+                    rejectJoin(msg);
                 } else if (msg.t === 'snap') {
                     applySnapshot(msg.meta, unpackWorld(msg));
                 } else if (msg.t === 'fr') {
@@ -3888,6 +3958,7 @@
         this._cfg.delay = DELAY_VALUES[(i + step + DELAY_VALUES.length) % DELAY_VALUES.length];
         if (isMyMenu()) {
             Net.config.delay = this._cfg.delay;
+            pace.floor = pace.stable = pace.empty = 0;
             writeConfig(Object.assign({}, Net.config));
         }
         SoundManager.playCursor();

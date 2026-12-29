@@ -1,0 +1,5 @@
+v1.9.15
+
+- If a guest has a different game language, the mod selects the host's language for the next launch when installed. Save, restart and reconnect. Missing translations and mismatched files still block joining.
+- Automatic delay now limits the guest's playback buffer after a connection interruption. Manual input delay stays unchanged.
+- Update the mod on every PC before playing.

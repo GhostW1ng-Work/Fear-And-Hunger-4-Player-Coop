@@ -1,208 +1,9 @@
 /*:
  * @target MV MZ
- * @plugindesc v1.9.7 Co-op local de hasta 4 jugadores (teclado + mandos): pantalla dividida, luz para cada jugador, turnos de batalla por jugador, selector de personaje. Pensado para Look Outside, Fear & Hunger y otros juegos de RPG Maker.
- * @author TheTiranix
- *
- * @param MaxPlayers
- * @text Maximo de jugadores
- * @desc 2 = como el mod original. 3 = hasta P3. 4 = hasta P4 (P4 solo con mando).
- * @type select
- * @option 2
- * @option 3
- * @option 4
- * @default 4
- *
- * @param P3Keys
- * @text Teclas de P3
- * @desc all = teclado numerico Y TAMBIEN I J K L. numpad = solo teclado numerico. ijkl = solo I J K L / U / O / H.
- * @type select
- * @option all
- * @option numpad
- * @option ijkl
- * @default all
- *
- * @param Gamepads
- * @text Mandos para P2/P3/P4
- * @desc true = pulsar Start en un mando une a un jugador nuevo y el mando pasa a ser suyo. false = los mandos son siempre de P1.
- * @type boolean
- * @default true
- *
- * @param AutoRejoin
- * @text Volver a unir al cargar
- * @desc true = al cargar una partida, los jugadores que estaban se unen solos. false = hay que volver a unirse.
- * @type boolean
- * @default true
- *
- * @param P2ActorMode
- * @text Modo de personaje de P2
- * @desc auto = clone en Look Outside y selector en cualquier otro juego. clone = P2 copia el aspecto de P1. select = P2 elige un personaje.
- * @type select
- * @option auto
- * @option clone
- * @option select
- * @default auto
- *
- * @param P2ActorChoices
- * @text Personajes elegibles
- * @desc IDs de actores separados por coma que P2 puede elegir (ej: 2,3,4,5). Vacio = todos los actores con nombre e imagen.
- * @type string
- * @default
- *
- * @param LightPictureNames
- * @text Imagenes de luz
- * @desc Nombres (separados por coma) de las imagenes que el juego usa como "luz del jugador" (circulo transparente sobre fondo oscuro).
- * @type string
- * @default Darkness
- *
- * @param DefaultCameraMode
- * @text Camara inicial
- * @desc auto = compartida mientras los jugadores estan cerca y pantalla dividida cuando se separan.
- * @type select
- * @option auto
- * @option shared
- * @option split
- * @option p1
- * @option p2
- * @option p3
- * @option p4
- * @default auto
- *
- * @param PlayerOnlyEvents
- * @text Eventos que siguen solo a P1
- * @desc Nombres de eventos de mapa (separados por coma) que deben ver siempre a P1 y no al jugador mas cercano: sistemas del protagonista (disparo, sangrado...).
- * @type string
- * @default arrow_check,arrow_player,backstab_check,backstab,bleeding,blood
- *
- * @param SplitDirection
- * @text Direccion de la pantalla dividida
- * @desc vertical = una pantalla a cada lado (con 3: P1 a la izquierda, P2/P3 a la derecha). horizontal = una arriba y otra abajo (con 3: P1 arriba, P2/P3 abajo).
- * @type select
- * @option vertical
- * @option horizontal
- * @default vertical
- *
- * @param Split3Layout
- * @text Pantalla dividida con 3 jugadores
- * @desc triangle = 3 vistas iguales (dos arriba, una abajo en el centro). grid = 2x2 con un panel del grupo (PV/PM) en el cuarto hueco. big = P1 media pantalla y P2/P3 un cuarto cada uno.
- * @type select
- * @option triangle
- * @option grid
- * @option big
- * @default triangle
- *
- * @param SplitZoom
- * @text Distancia de la camara en pantalla dividida
- * @desc far = cada vista ve tanto mapa como la pantalla entera (personajes mas pequenos). near = sin alejar (como antes). Se cambia en el juego con - y =.
- * @type select
- * @option far
- * @option medium
- * @option near
- * @default far
- *
- * @param P2MoveSpeed
- * @text Velocidad de P2/P3
- * @desc 0 = P2/P3 copian la velocidad actual de P1 (recomendado: heredan sprints/ralentizaciones del juego). 1-6 = velocidad fija.
- * @type number
- * @min 0
- * @max 6
- * @default 0
- *
- * @param P2DashBonus
- * @text Bonus al correr (P2/P3)
- * @desc Velocidad extra de P2/P3 mientras mantienen su tecla de correr.
- * @type number
- * @min 0
- * @max 3
- * @default 1
- *
- * @param JoinText
- * @text Cartel de union
- * @desc %1 = numero del jugador.
- * @type string
- * @default Player %1 has joined
- *
- * @help
- * =========================================================
- *  CONTROLES
- * =========================================================
- *  P1:
- *    WASD                = Movimiento
- *    Shift Izquierdo     = Correr
- *    Z / Espacio         = Aceptar / Interactuar
- *    X / Esc             = Cancelar / Menu
- *
- *  P2:
- *    Flechas             = Movimiento
- *    Shift Derecho       = Correr
- *    Enter               = Aceptar / Interactuar
- *    Backspace           = Cancelar
- *    X                   = Unirse a la partida (mientras P2 no se unio)
- *
- *  P3 (con P3Keys = all funcionan los tres a la vez):
- *    Teclado numerico:
- *      Numpad 8/4/5/6    = Movimiento (Numpad 2 tambien baja)
- *      Numpad +          = Correr
- *      Numpad 0 / Enter del numpad = Aceptar / Interactuar / Unirse
- *      Numpad .          = Cancelar
- *    Letras:
- *      I J K L = Movimiento, H = Correr, U = Aceptar / Unirse, O = Cancelar
- *  Con co-op en marcha, el Aceptar de un jugador que no esta (Enter para P2) lo une.
- *
- *  MANDOS (Gamepads = true):
- *    Start en un mando libre = se une el siguiente jugador (P2, P3 o P4) y
- *      el mando queda para el. Un mando libre sigue funcionando para P1.
- *    Cruceta / stick izquierdo = Movimiento
- *    A = Aceptar, B = Cancelar, X o RT = Correr / disparar
- *    Back / Select = Cambiar camara (como G)
- *  P4 solo se juega con mando.
- *
- *  MENUS: Cancelar en el mapa (P2: Backspace, P3: Numpad . / O, mando: B) abre el
- *  menu para ese jugador: solo responden sus teclas y Habilidades/Equipo/Estado
- *  van a su personaje. Opciones, Salir y Guardar quedan solo para P1.
- *
- *  REPARTO: en el menu de P1, "Co-op" permite elegir quien controla en combate a
- *  los personajes extra del grupo (P1..P4 o IA). En el principal de P2-P4, OK marca al
- *  jugador como ausente: la IA lucha por el y en el mapa sigue a P1. Tambien pasa solo si
- *  su mando se desconecta; vuelve en cuanto pulsa cualquier tecla o boton suyo.
- *
- *  DIALOGOS: si P2/P3/P4 habla con alguien, las opciones de respuesta las
- *  elige ese jugador (solo responden sus teclas). Ademas el evento "ve" a ese
- *  jugador como protagonista: su posicion, hacia donde mira, las rutas de
- *  movimiento y animaciones sobre el jugador (puzles, examinar, trampas...).
- *  Lo mismo con objetos usados desde su menu que lanzan eventos comunes.
- *
- *  CAMARA:
- *    G                   = Auto -> Compartida -> Pantalla dividida -> Solo P1 -> ... -> Solo P4
- *                          (Auto: compartida si estan cerca, dividida si se separan)
- *    - / =               = En pantalla dividida: alejar / acercar la camara de cada vista
- *    F10                 = Medidor de rendimiento (tiempo de cada parte por cuadro)
- *
- * =========================================================
- *  BATALLAS
- * =========================================================
- *  Los miembros del grupo se reparten por posicion:
- *    Con 2 jugadores: 1.o, 3.o y 5.o -> P1 ; 2.o y 4.o -> P2
- *    Con 3 jugadores: 1.o y 4.o -> P1 ; 2.o y 5.o -> P2 ; 3.o -> P3
- *    Con 4 jugadores: 1.o y 5.o -> P1 ; 2.o -> P2 ; 3.o -> P3 ; 4.o -> P4
- *  Cuando le toca elegir a un personaje, SOLO responden las teclas de su
- *  dueno, y un cartel arriba indica de quien es el turno.
- *
- * =========================================================
- *  OTROS JUEGOS (Fear & Hunger, etc.)
- * =========================================================
- *  Con P2ActorMode = select (o auto en cualquier juego que no sea Look
- *  Outside), al unirse P2 aparece un menu para elegir que personaje
- *  quiere controlar. Ese personaje se agrega al grupo en la 2.a posicion
- *  (P3: en la 3.a). Si el grupo ya tiene ese miembro, se usa sin menu.
- *
- *  La luz de P2 funciona con el sistema de "imagen de luz" de Look Outside
- *  (ver parametro LightPictureNames). Otros sistemas de iluminacion pueden
- *  requerir adaptacion.
- *
- * =========================================================
- *  LOOK OUTSIDE
- * =========================================================
- *  Menu de pausa: "Dios Conocimiento ($1000)" desbloquea el 5.o integrante.
+ * @plugindesc v1.9.15 Fear & Hunger Online Co-op. One player per PC.
+ * @author TheTiranix and Shestakov Nikolay
+ * @help Load before LocalCoop_FearHunger and LocalCoop_Net.
+ * Use Host online or Join online on the title screen.
  */
 
 (() => {
@@ -212,49 +13,32 @@
     if (typeof PluginManager === 'undefined' || typeof Input === 'undefined') return;
 
     const PLUGIN_NAME = 'LookOutsideOnline';
-    const COOP_VERSION = '1.9.13';
+    const COOP_VERSION = '1.9.15';
     const params = PluginManager.parameters(PLUGIN_NAME) || {};
     const IS_MZ = (typeof Utils !== 'undefined') && Utils.RPGMAKER_NAME === 'MZ';
 
     const MAX_PLAYERS = Math.max(2, Math.min(4, Number(params.MaxPlayers || 4) || 4));
     // Estos ajustes empiezan con los parametros del plugin y se pueden cambiar en el juego
     // (Opciones > Co-op); se guardan con la configuracion (config.rpgsave). Ver applyCoopSettings.
-    let P3_KEY_SET = ['numpad', 'ijkl'].indexOf(String(params.P3Keys)) >= 0 ? String(params.P3Keys) : 'all';
-    let GAMEPADS = String(params.Gamepads) !== 'false';
-    // co-op local apagado (Opciones > Co-op): las teclas de P2/P3 son teclas normales del juego y
-    // los mandos son de P1; el juego en red (LocalCoop_Net) sigue funcionando
-    let LOCAL_COOP = true;
-    let AUTO_REJOIN = String(params.AutoRejoin) !== 'false';
     const P2_ACTOR_MODE = String(params.P2ActorMode || 'auto');
     const P2_ACTOR_CHOICES = String(params.P2ActorChoices || '')
         .split(',').map(s => Number(s.trim())).filter(n => n > 0);
     const LIGHT_NAMES = String(params.LightPictureNames || 'Darkness')
         .split(',').map(s => s.trim()).filter(s => s.length > 0);
-    let SPLIT_VERTICAL = String(params.SplitDirection || 'vertical') !== 'horizontal';
-    let SPLIT3_LAYOUT = ['grid', 'big'].indexOf(String(params.Split3Layout)) >= 0 ? String(params.Split3Layout) : 'triangle';
-    const SPLIT_ZOOM_STEPS = 4;
-    // Las ventanas por jugador (F9) se actualizan a 30 por segundo y a tamano completo: a 60 Chromium
-    // (NW.js 0.29) se atasca con varias ventanas y la imagen a mitad de tamano se ve demasiado borrosa.
-    const WINDOW_FPS = 30;
-    const SPLIT_ZOOM_STEP = { far: 0, medium: 2, near: 4 };
-    const SPLIT_ZOOM_START = SPLIT_ZOOM_STEP[String(params.SplitZoom || 'far')];
     const JOIN_TEXT = String(params.JoinText || 'Player %1 has joined');
     const PLAYER_ONLY_EVENTS = String(params.PlayerOnlyEvents === undefined
         ? 'arrow_check,arrow_player,backstab_check,backstab,bleeding,blood' : params.PlayerOnlyEvents)
         .split(',').map(t => t.trim()).filter(t => t.length > 0);
 
     const CAM_SHARED = 0;
-    const CAM_SPLIT = 1;
     const CAM_P1 = 2;
     const CAM_P2 = 3;
     const CAM_P3 = 4;
     const CAM_P4 = 5;
-    const CAM_AUTO = 6;
-    const CAM_NAMES = ['Shared camera', 'Split screen', 'Player 1 camera', 'Player 2 camera', 'Player 3 camera', 'Player 4 camera',
-        'Auto camera'];
-    const CAM_BY_NAME = { shared: CAM_SHARED, split: CAM_SPLIT, p1: CAM_P1, p2: CAM_P2, p3: CAM_P3, p4: CAM_P4, auto: CAM_AUTO };
+    const CAM_NAMES = ['Shared camera', null, 'Player 1 camera', 'Player 2 camera', 'Player 3 camera', 'Player 4 camera'];
+    const CAM_BY_NAME = { shared: CAM_SHARED, p1: CAM_P1, p2: CAM_P2, p3: CAM_P3, p4: CAM_P4 };
     // orden al pulsar G
-    const CAM_ORDER = [CAM_AUTO, CAM_SHARED, CAM_SPLIT, CAM_P1, CAM_P2, CAM_P3, CAM_P4];
+    const CAM_ORDER = [CAM_SHARED, CAM_P1, CAM_P2, CAM_P3, CAM_P4];
 
     const COLOR_P1 = '#4aa3ff';
     const COLOR_P2 = '#ff6a5c';
@@ -265,15 +49,14 @@
     const P2_FIXED_SPEED = Number(params.P2MoveSpeed || 0);
     const P2_RUN_BONUS = (params.P2DashBonus === undefined || params.P2DashBonus === '') ? 1 : Number(params.P2DashBonus);
 
-    const KEY_JOIN = 88;   // X
     const KEY_CAMERA = 71; // G
 
     window.$gamePlayer2 = null;
     window.$gamePlayer3 = null;
     window.$gamePlayer4 = null;
 
-    let cameraMode = CAM_BY_NAME[String(params.DefaultCameraMode || 'auto')];
-    if (cameraMode === undefined) cameraMode = CAM_AUTO;
+    let cameraMode = CAM_BY_NAME[String(params.DefaultCameraMode || 'shared')];
+    if (cameraMode === undefined) cameraMode = CAM_SHARED;
 
     const CoopState = {
         selecting: 0,       // jugador (2-4) con el menu de seleccion de personaje abierto
@@ -349,19 +132,20 @@
     // si es una frase conocida); FRAGMENTS: trozos sueltos dentro de otros textos.
     const I18N_RU_EXACT = {
         // ajustes
+        'Co-op menus only. Untranslated text uses English.': 'Язык меню кооператива. Для недостающих надписей используется английский.',
+        '← → Choose. OK to apply, download ↓ or import. Save and restart.': 'Сохраните игру и перезапустите. На всех ПК нужен одинаковый перевод.',
         'Language': 'Язык', 'English': 'English', 'Русский': 'Русский',
         'Language of the co-op mod (its menus, messages and scenes). Online: the host\'s.': 'Язык мода (меню, надписи и сцены). Онлайн — язык хоста.',
-        'Local co-op': 'Локальный кооператив', 'Camera': 'Камера', 'Split screen view': 'Масштаб разделённого экрана',
-        'Split with 2 players': 'Разделение на двоих', 'Split with 3 players': 'Разделение на троих', 'Gamepads for P2-P4': 'Геймпады для P2–P4',
+        'Local co-op': 'Локальный кооператив', 'Camera': 'Камера',
+        'Gamepads for P2-P4': 'Геймпады для P2–P4',
         'P3 keyboard': 'Клавиатура P3', 'Rejoin after loading': 'Возвращаться после загрузки', 'When P2-P4 die': 'Когда умирают P2–P4',
         "Keep players' characters": 'Не отнимать персонажей', 'Cheats': 'Читы', 'Cheat: immortal party': 'Чит: бессмертный отряд',
         'Cheat: keep limbs': 'Чит: не терять конечности', 'Cheat: one-hit kills': 'Чит: убийство с одного удара', 'Cheat: open locks': 'Чит: открывать замки',
         'Check for updates': 'Проверять обновления', 'Revive with soul stones': 'Воскрешение камнем душ', 'Revived with': 'Воскресает с',
         'Mind cost of reviving': 'Цена воскрешения (рассудок)', "Played characters' NPCs": 'NPC персонажей игроков', 'PvP (Termina)': 'PvP (Termina)',
         'PvP damage': 'Урон в PvP', 'Hero dies (not by a player)': 'Смерть героя (не от игрока)',
-        'On': 'Вкл', 'Off': 'Выкл', 'Auto': 'Авто', 'Shared': 'Общий', 'Split screen': 'Разделённый', 'Far (full view)': 'Далеко (всё видно)',
-        'Medium': 'Средне', 'Close': 'Близко', 'Side by side': 'Рядом', 'Stacked': 'Друг над другом', '2 + 1': '2 + 1', '2x2 + party panel': '2x2 + панель отряда',
-        'P1 half screen': 'P1 на половину экрана', 'On (Start joins)': 'Вкл (Start — войти)', 'Off (P1 only)': 'Выкл (только P1)',
+        'On': 'Вкл', 'Off': 'Выкл', 'Auto': 'Авто', 'Shared': 'Общий',
+        'On (Start joins)': 'Вкл (Start — войти)', 'Off (P1 only)': 'Выкл (только P1)',
         'Numpad + IJKL': 'Numpad + IJKL', 'Numpad': 'Numpad', 'IJKL': 'IJKL', 'The party goes on': 'Отряд продолжает', 'Game over': 'Конец игры',
         'Off (story decides)': 'Выкл (решает сюжет)', 'Off (death is for good)': 'Выкл (смерть навсегда)', 'Hidden': 'Скрыты', 'Shown': 'Видны',
         'None': 'Нет', 'On - not to the death': 'Вкл — не насмерть', 'On - to the death': 'Вкл — насмерть',
@@ -371,11 +155,7 @@
             'Termina, Хексен: ветка навыков участника, которым играет игрок, открыта, как у героя (ветки спутников — только после их смерти, как в игре).',
         'Off: arrows, Enter, numpad and gamepads are normal keys for P1 (nobody joins). The network game still works.':
             'Выкл: стрелки, Enter, Numpad и геймпады — обычные клавиши P1 (никто не входит). Сетевая игра всё равно работает.',
-        'Auto: shared while everyone is close, split screen when someone walks away. G changes it while playing.':
-            'Авто: общий экран, пока все рядом, разделённый — когда кто-то отходит. G меняет во время игры.',
-        'How far each split view is zoomed out. - and = change it while playing.': 'Насколько отдалена каждая часть разделённого экрана. − и = меняют во время игры.',
-        'With 2 players: one view on each side, or one above the other.': 'Для двоих: экраны рядом или один над другим.',
-        '2 + 1: three equal views. 2x2: the fourth corner shows the party HP/MP.': '2 + 1: три равных экрана. 2x2: в четвёртом углу здоровье и рассудок отряда.',
+        'Press G to change camera': 'Нажмите G, чтобы сменить камеру',
         'On: Start on a free gamepad joins the next player. Off: gamepads always control P1.': 'Вкл: Start на свободном геймпаде добавляет следующего игрока. Выкл: геймпады всегда управляют P1.',
         'Keys P3 can use on the keyboard.': 'Клавиши P3 на клавиатуре.',
         'On: players that were playing come back by themselves when a save is loaded.': 'Вкл: после загрузки сохранения игроки возвращаются сами.',
@@ -413,8 +193,8 @@
         'Level 9: ending A (the girl in the party) / B': 'Уровень 9: концовка A (девочка в отряде) / B', 'Level 10: ending A': 'Уровень 10: концовка A',
         'Next plane: endings C / D': 'Следующий план: концовки C / D', 'The void: ending C': 'Пустота: концовка C', 'Fortress: ending S': 'Крепость: концовка S', 'Network game...': 'Сетевая игра...',
         'Host online': 'Создать сетевую игру', 'Join online': 'Войти в сетевую игру',
-        'Camera, split screen, gamepads and keys of the local co-op.': 'Камера, разделённый экран, геймпады и клавиши кооператива.',
-        'Open the local co-op settings.': 'Открыть настройки кооператива.',
+        'Online co-op settings and language.': 'Настройки сетевой игры и языка.',
+        'Open co-op settings.': 'Открыть настройки кооператива.',
         'Play over the local network, each player on their own PC.': 'Игра по локальной сети, каждый игрок на своём ПК.', 'Who controls each character in combat': 'Кто управляет каждым персонажем в бою',
         'Left / Right or OK: change    Cancel: back    (P2-P4 main: away / take it;  "Pn plays it": for who waits)':
             'Влево/Вправо, OK: сменить   Отмена: назад   (P2–P4: отошёл / забрать; «Pn играет» — ожидающему)',
@@ -447,9 +227,7 @@
         'Joining at the next quiet moment...': 'Войдёт в ближайший спокойный момент...', 'Start cancelled': 'Старт отменён', 'Not everybody is ready': 'Не все готовы',
         'The network game is full': 'Сетевая игра заполнена', 'Waiting for the host to start...': 'Ждём, пока хост начнёт...', 'The host did not let you in': 'Хост вас не пустил',
         'For everybody': 'Для всех', 'Details in www/coop_net_error.log': 'Подробности в www/coop_net_error.log', 'All players have joined': 'Все игроки вошли',
-        'Player windows need the game app': 'Окнам игроков нужна игра (не браузер)', '(not available in a browser)': '(в браузере недоступно)', 'Player windows: ON': 'Окна игроков: ВКЛ',
-        'This window = P1. Drag the others to their monitors, double click = fullscreen': 'Это окно — P1. Перетащите остальные на свои мониторы, двойной щелчок — на весь экран',
-        'Player windows: OFF': 'Окна игроков: ВЫКЛ', 'F9 to open them again': 'F9 — открыть снова', 'No characters available': 'Нет свободных персонажей',
+        'No characters available': 'Нет свободных персонажей',
         'Check the P2ActorChoices parameter': 'Проверьте параметр P2ActorChoices', 'The party is full': 'Отряд полон', 'The story removed them from the party': 'Сюжет убрал его из отряда',
         'The fight is over': 'Бой окончен', 'The head is easy to hit now': 'Теперь легко попасть в голову', 'Hits much weaker': 'Бьёт гораздо слабее',
         'You are the protagonist now': 'Теперь вы главный герой', 'Only one may leave': 'Уйти может только один', 'against everyone': 'против всех',
@@ -569,7 +347,7 @@
         [/^Played characters' NPCs: shown$/, 'NPC персонажей игроков: видны'], [/^Played characters' NPCs: hidden$/, 'NPC персонажей игроков: скрыты'],
         [/^Cheats on$/, 'Читы включены'], [/^Cheats off$/, 'Читы выключены'], [/^Online game open  -  your IP: (.+)$/, 'Сетевая игра открыта  —  ваш IP: $1'],
         [/^Player (\d+) is away$/, 'Игрок $1 отошёл'], [/^(.+) plays (.+)  -  any button to come back$/, '$1 ведёт: $2  —  любая кнопка, чтобы вернуться'],
-        [/^Player (\d+) is back$/, 'Игрок $1 вернулся'], [/^Player (\d+)$/, 'Игрок $1'], [/^Split view: (.+)$/, 'Масштаб экрана: $1'],
+        [/^Player (\d+) is back$/, 'Игрок $1 вернулся'], [/^Player (\d+)$/, 'Игрок $1'],
         [/^Player (\d+) is waiting for (.+)$/, 'Игрок $1 ждёт: $2'], [/^(.+) left the party for good$/, '$1 навсегда покидает отряд'], [/^Player (\d+) said no$/, 'Игрок $1 отказался'],
         [/^Player (\d+) takes the next free character  -  (.+) to choose now$/, 'Игрок $1 возьмёт следующего свободного персонажа  —  $2: выбрать сейчас'],
         [/^Comes back with them  -  (.+) to play someone else now$/, 'Вернётся вместе с ним  —  $1: играть за другого сейчас'], [/^Player (\d+) is now (.+)$/, 'Игрок $1 теперь: $2'], [/^(.+) stays with Player (\d+)$/, '$1 остаётся у игрока $2'],
@@ -619,7 +397,7 @@
     const englishDb = {};
     function englishName(kind, obj) {
         if (!obj) return '';
-        if (window.$coopGameLang !== 'ru') return obj.name || '';
+        if (!window.$coopGameLang || window.$coopGameLang === 'en') return obj.name || '';
         if (englishDb[kind] === undefined) {
             englishDb[kind] = null;
             try {
@@ -640,6 +418,967 @@
         } catch (e) {
             return 'en'; // (aun cargando el plugin)
         }
+    }
+    const uiNames = window.$coopLanguages || {"en":"English","ru":"Русский","es":"Español","pt-br":"Português (Brasil)","fr":"Français","de":"Deutsch","it":"Italiano","uk":"Українська","pl":"Polski","tr":"Türkçe","zh-cn":"简体中文","zh-tw":"繁體中文","ja":"日本語","ko":"한국어","th":"ไทย","id":"Bahasa Indonesia","vi":"Tiếng Việt","ar":"العربية","cs":"Čeština","hu":"Magyar","nl":"Nederlands","ro":"Română","sv":"Svenska","fi":"Suomi"};
+    const menuKeys = ["Language","Game language","Co-op","Co-op settings...","Network game...","Host online","Join online","Auto (by ping)","Camera","Shared","Cheats","On","Off","Yes","No","Check for updates","Mode","Games found","Host's IP","Port","Password","Bring character","Input delay","Battles","Ping on screen","Open the game for other players","Connect to the host","Disconnect","I'm ready","Waiting for players to connect...","Host (I am P1)","Join a host","Searching...","Together","Attack","Leave","Game over","Close the game (stop hosting)","When P2-P4 die","Keep players' characters"];
+    const menuData = {
+  "es": [
+    "Idioma",
+    "Idioma del juego",
+    "Cooperativo",
+    "Ajustes de cooperativo...",
+    "Partida en red...",
+    "Crear partida",
+    "Unirse en línea",
+    "Auto (según ping)",
+    "Cámara",
+    "Compartida",
+    "Trucos",
+    "Sí",
+    "No",
+    "Sí",
+    "No",
+    "Buscar actualizaciones",
+    "Modo",
+    "Partidas",
+    "IP del anfitrión",
+    "Puerto",
+    "Contraseña",
+    "Traer personaje",
+    "Retardo de entrada",
+    "Combates",
+    "Mostrar ping",
+    "Abrir partida para otros jugadores",
+    "Conectar al anfitrión",
+    "Desconectar",
+    "Estoy listo",
+    "Esperando a otros jugadores...",
+    "Anfitrión (P1)",
+    "Unirse",
+    "Buscando...",
+    "Juntos",
+    "Atacar",
+    "Salir",
+    "Fin de partida",
+    "Cerrar partida",
+    "Al morir P2-P4",
+    "Conservar personajes"
+  ],
+  "pt-br": [
+    "Idioma",
+    "Idioma do jogo",
+    "Cooperativo",
+    "Opções do cooperativo...",
+    "Jogo em rede...",
+    "Criar partida",
+    "Entrar online",
+    "Auto (pelo ping)",
+    "Câmera",
+    "Compartilhada",
+    "Trapaças",
+    "Sim",
+    "Não",
+    "Sim",
+    "Não",
+    "Verificar atualizações",
+    "Modo",
+    "Partidas",
+    "IP do anfitrião",
+    "Porta",
+    "Senha",
+    "Trazer personagem",
+    "Atraso de entrada",
+    "Batalhas",
+    "Mostrar ping",
+    "Abrir partida para outros jogadores",
+    "Conectar ao anfitrião",
+    "Desconectar",
+    "Estou pronto",
+    "Aguardando jogadores...",
+    "Anfitrião (P1)",
+    "Entrar",
+    "Buscando...",
+    "Juntos",
+    "Atacar",
+    "Sair",
+    "Fim de jogo",
+    "Fechar partida",
+    "Quando P2-P4 morrem",
+    "Manter personagens"
+  ],
+  "fr": [
+    "Langue",
+    "Langue du jeu",
+    "Coop",
+    "Options de coop...",
+    "Partie en réseau...",
+    "Héberger en ligne",
+    "Rejoindre en ligne",
+    "Auto (ping)",
+    "Caméra",
+    "Commune",
+    "Triches",
+    "Activé",
+    "Désactivé",
+    "Oui",
+    "Non",
+    "Chercher des mises à jour",
+    "Mode",
+    "Parties trouvées",
+    "IP de l’hôte",
+    "Port",
+    "Mot de passe",
+    "Importer un perso",
+    "Délai des touches",
+    "Combats",
+    "Afficher le ping",
+    "Ouvrir la partie aux autres joueurs",
+    "Se connecter à l’hôte",
+    "Déconnexion",
+    "Je suis prêt",
+    "En attente de joueurs...",
+    "Hôte (P1)",
+    "Rejoindre",
+    "Recherche...",
+    "Ensemble",
+    "Attaquer",
+    "Quitter",
+    "Fin de partie",
+    "Fermer la partie",
+    "Mort de P2-P4",
+    "Garder les personnages"
+  ],
+  "de": [
+    "Sprache",
+    "Spielsprache",
+    "Koop",
+    "Koop-Einstellungen...",
+    "Netzwerkspiel...",
+    "Spiel hosten",
+    "Online beitreten",
+    "Auto (Ping)",
+    "Kamera",
+    "Gemeinsam",
+    "Cheats",
+    "An",
+    "Aus",
+    "Ja",
+    "Nein",
+    "Nach Updates suchen",
+    "Modus",
+    "Spiele",
+    "Host-IP",
+    "Port",
+    "Passwort",
+    "Figur mitnehmen",
+    "Eingabeverzug",
+    "Kämpfe",
+    "Ping anzeigen",
+    "Spiel für andere öffnen",
+    "Mit Host verbinden",
+    "Trennen",
+    "Bereit",
+    "Warte auf Spieler...",
+    "Host (P1)",
+    "Beitreten",
+    "Suche...",
+    "Gemeinsam",
+    "Angreifen",
+    "Gehen",
+    "Spiel vorbei",
+    "Spiel schließen",
+    "Tod von P2-P4",
+    "Figuren behalten"
+  ],
+  "it": [
+    "Lingua",
+    "Lingua di gioco",
+    "Co-op",
+    "Impostazioni co-op...",
+    "Partita in rete...",
+    "Ospita online",
+    "Unisciti online",
+    "Auto (ping)",
+    "Telecamera",
+    "Condivisa",
+    "Trucchi",
+    "Sì",
+    "No",
+    "Sì",
+    "No",
+    "Cerca aggiornamenti",
+    "Modalità",
+    "Partite trovate",
+    "IP host",
+    "Porta",
+    "Password",
+    "Porta personaggio",
+    "Ritardo input",
+    "Battaglie",
+    "Mostra ping",
+    "Apri la partita ad altri giocatori",
+    "Connettiti all’host",
+    "Disconnetti",
+    "Sono pronto",
+    "In attesa di giocatori...",
+    "Host (P1)",
+    "Unisciti",
+    "Ricerca...",
+    "Insieme",
+    "Attacca",
+    "Esci",
+    "Fine partita",
+    "Chiudi la partita",
+    "Morte di P2-P4",
+    "Mantieni personaggi"
+  ],
+  "uk": [
+    "Мова",
+    "Мова гри",
+    "Кооператив",
+    "Налаштування кооперативу...",
+    "Мережева гра...",
+    "Створити гру",
+    "Приєднатися",
+    "Авто (за пінгом)",
+    "Камера",
+    "Спільна",
+    "Чити",
+    "Увімк.",
+    "Вимк.",
+    "Так",
+    "Ні",
+    "Перевірити оновлення",
+    "Режим",
+    "Знайдені ігри",
+    "IP хоста",
+    "Порт",
+    "Пароль",
+    "Взяти персонажа",
+    "Затримка вводу",
+    "Бої",
+    "Показувати пінг",
+    "Відкрити гру для інших",
+    "З’єднатися з хостом",
+    "Від’єднатися",
+    "Я готовий",
+    "Очікування гравців...",
+    "Хост (P1)",
+    "Приєднатися",
+    "Пошук...",
+    "Разом",
+    "Атакувати",
+    "Вийти",
+    "Кінець гри",
+    "Закрити гру",
+    "Загибель P2-P4",
+    "Зберігати персонажів"
+  ],
+  "pl": [
+    "Język",
+    "Język gry",
+    "Kooperacja",
+    "Opcje kooperacji...",
+    "Gra sieciowa...",
+    "Utwórz grę",
+    "Dołącz online",
+    "Auto (ping)",
+    "Kamera",
+    "Wspólna",
+    "Kody",
+    "Wł.",
+    "Wył.",
+    "Tak",
+    "Nie",
+    "Sprawdź aktualizacje",
+    "Tryb",
+    "Znalezione gry",
+    "IP hosta",
+    "Port",
+    "Hasło",
+    "Wczytaj postać",
+    "Opóźnienie wejścia",
+    "Walki",
+    "Pokazuj ping",
+    "Otwórz grę dla innych graczy",
+    "Połącz z hostem",
+    "Rozłącz",
+    "Gotowe",
+    "Oczekiwanie na graczy...",
+    "Host (P1)",
+    "Dołącz",
+    "Szukanie...",
+    "Razem",
+    "Atakuj",
+    "Wyjdź",
+    "Koniec gry",
+    "Zamknij grę",
+    "Śmierć P2-P4",
+    "Zachowaj postacie"
+  ],
+  "tr": [
+    "Dil",
+    "Oyun dili",
+    "Ortak oyun",
+    "Ortak oyun ayarları...",
+    "Ağ oyunu...",
+    "Oyun kur",
+    "Oyuna katıl",
+    "Otomatik (ping)",
+    "Kamera",
+    "Ortak",
+    "Hileler",
+    "Açık",
+    "Kapalı",
+    "Evet",
+    "Hayır",
+    "Güncellemeleri denetle",
+    "Mod",
+    "Bulunan oyunlar",
+    "Sunucu IP’si",
+    "Port",
+    "Şifre",
+    "Karakter getir",
+    "Girdi gecikmesi",
+    "Savaşlar",
+    "Ping göster",
+    "Oyunu diğer oyunculara aç",
+    "Sunucuya bağlan",
+    "Bağlantıyı kes",
+    "Hazırım",
+    "Oyuncular bekleniyor...",
+    "Sunucu (P1)",
+    "Katıl",
+    "Aranıyor...",
+    "Birlikte",
+    "Saldır",
+    "Ayrıl",
+    "Oyun bitti",
+    "Oyunu kapat",
+    "P2-P4 ölünce",
+    "Karakterleri koru"
+  ],
+  "zh-cn": [
+    "语言",
+    "游戏语言",
+    "合作模式",
+    "合作设置...",
+    "网络游戏...",
+    "创建房间",
+    "加入房间",
+    "自动（延迟）",
+    "镜头",
+    "共享",
+    "作弊",
+    "开",
+    "关",
+    "是",
+    "否",
+    "检查更新",
+    "模式",
+    "找到的房间",
+    "主机 IP",
+    "端口",
+    "密码",
+    "导入角色",
+    "输入延迟",
+    "战斗",
+    "显示延迟",
+    "向其他玩家开放游戏",
+    "连接主机",
+    "断开连接",
+    "我准备好了",
+    "等待玩家加入...",
+    "主机 (P1)",
+    "加入游戏",
+    "搜索中...",
+    "一起",
+    "攻击",
+    "离开",
+    "游戏结束",
+    "关闭房间",
+    "P2-P4 死亡时",
+    "保留玩家角色"
+  ],
+  "zh-tw": [
+    "語言",
+    "遊戲語言",
+    "合作模式",
+    "合作設定...",
+    "網路遊戲...",
+    "建立房間",
+    "加入房間",
+    "自動（延遲）",
+    "鏡頭",
+    "共用",
+    "作弊",
+    "開",
+    "關",
+    "是",
+    "否",
+    "檢查更新",
+    "模式",
+    "找到的房間",
+    "主機 IP",
+    "連接埠",
+    "密碼",
+    "匯入角色",
+    "輸入延遲",
+    "戰鬥",
+    "顯示延遲",
+    "開放其他玩家加入",
+    "連線至主機",
+    "中斷連線",
+    "我準備好了",
+    "等待玩家加入...",
+    "主機 (P1)",
+    "加入遊戲",
+    "搜尋中...",
+    "一起",
+    "攻擊",
+    "離開",
+    "遊戲結束",
+    "關閉房間",
+    "P2-P4 死亡時",
+    "保留玩家角色"
+  ],
+  "ja": [
+    "言語",
+    "ゲーム言語",
+    "協力プレイ",
+    "協力プレイ設定...",
+    "ネットワーク対戦・協力...",
+    "部屋を作る",
+    "部屋に参加",
+    "自動（Ping）",
+    "カメラ",
+    "共有",
+    "チート",
+    "オン",
+    "オフ",
+    "はい",
+    "いいえ",
+    "更新を確認",
+    "モード",
+    "見つかった部屋",
+    "ホストのIP",
+    "ポート",
+    "パスワード",
+    "キャラ持ち込み",
+    "入力遅延",
+    "戦闘",
+    "Pingを表示",
+    "部屋を公開する",
+    "ホストに接続",
+    "切断",
+    "準備完了",
+    "参加者を待っています...",
+    "ホスト (P1)",
+    "参加する",
+    "検索中...",
+    "一緒に戦う",
+    "攻撃",
+    "離れる",
+    "ゲームオーバー",
+    "部屋を閉じる",
+    "P2-P4が死亡した時",
+    "キャラを維持"
+  ],
+  "ko": [
+    "언어",
+    "게임 언어",
+    "협동",
+    "협동 설정...",
+    "네트워크 게임...",
+    "방 만들기",
+    "게임 참가",
+    "자동 (핑)",
+    "카메라",
+    "공유",
+    "치트",
+    "켜기",
+    "끄기",
+    "예",
+    "아니요",
+    "업데이트 확인",
+    "모드",
+    "찾은 게임",
+    "호스트 IP",
+    "포트",
+    "비밀번호",
+    "캐릭터 가져오기",
+    "입력 지연",
+    "전투",
+    "핑 표시",
+    "다른 플레이어에게 공개",
+    "호스트에 연결",
+    "연결 해제",
+    "준비 완료",
+    "참가자 대기 중...",
+    "호스트 (P1)",
+    "참가",
+    "검색 중...",
+    "함께",
+    "공격",
+    "나가기",
+    "게임 종료",
+    "방 닫기",
+    "P2-P4 사망 시",
+    "캐릭터 유지"
+  ],
+  "th": [
+    "ภาษา",
+    "ภาษาเกม",
+    "ร่วมเล่น",
+    "ตั้งค่าร่วมเล่น...",
+    "เกมเครือข่าย...",
+    "สร้างห้อง",
+    "เข้าร่วมออนไลน์",
+    "อัตโนมัติ (ปิง)",
+    "กล้อง",
+    "ใช้ร่วมกัน",
+    "สูตรโกง",
+    "เปิด",
+    "ปิด",
+    "ใช่",
+    "ไม่",
+    "ตรวจหาอัปเดต",
+    "โหมด",
+    "เกมที่พบ",
+    "IP โฮสต์",
+    "พอร์ต",
+    "รหัสผ่าน",
+    "นำตัวละครมา",
+    "หน่วงการควบคุม",
+    "การต่อสู้",
+    "แสดงปิง",
+    "เปิดให้ผู้เล่นอื่นเข้าร่วม",
+    "เชื่อมต่อกับโฮสต์",
+    "ตัดการเชื่อมต่อ",
+    "พร้อมแล้ว",
+    "รอผู้เล่น...",
+    "โฮสต์ (P1)",
+    "เข้าร่วม",
+    "กำลังค้นหา...",
+    "ด้วยกัน",
+    "โจมตี",
+    "ออก",
+    "จบเกม",
+    "ปิดห้อง",
+    "เมื่อ P2-P4 ตาย",
+    "เก็บตัวละครไว้"
+  ],
+  "id": [
+    "Bahasa",
+    "Bahasa game",
+    "Kooperatif",
+    "Pengaturan kooperatif...",
+    "Game jaringan...",
+    "Buat sesi",
+    "Gabung daring",
+    "Otomatis (ping)",
+    "Kamera",
+    "Bersama",
+    "Curang",
+    "Aktif",
+    "Nonaktif",
+    "Ya",
+    "Tidak",
+    "Periksa pembaruan",
+    "Mode",
+    "Game ditemukan",
+    "IP host",
+    "Port",
+    "Kata sandi",
+    "Bawa karakter",
+    "Jeda input",
+    "Pertarungan",
+    "Tampilkan ping",
+    "Buka game untuk pemain lain",
+    "Hubungkan ke host",
+    "Putuskan",
+    "Saya siap",
+    "Menunggu pemain...",
+    "Host (P1)",
+    "Gabung",
+    "Mencari...",
+    "Bersama",
+    "Serang",
+    "Keluar",
+    "Permainan berakhir",
+    "Tutup sesi",
+    "Saat P2-P4 mati",
+    "Pertahankan karakter"
+  ],
+  "vi": [
+    "Ngôn ngữ",
+    "Ngôn ngữ trò chơi",
+    "Chơi chung",
+    "Cài đặt chơi chung...",
+    "Chơi qua mạng...",
+    "Tạo phòng",
+    "Vào phòng",
+    "Tự động (ping)",
+    "Camera",
+    "Chung",
+    "Gian lận",
+    "Bật",
+    "Tắt",
+    "Có",
+    "Không",
+    "Kiểm tra cập nhật",
+    "Chế độ",
+    "Phòng đã tìm thấy",
+    "IP chủ phòng",
+    "Cổng",
+    "Mật khẩu",
+    "Mang nhân vật",
+    "Độ trễ đầu vào",
+    "Chiến đấu",
+    "Hiện ping",
+    "Mở phòng cho người chơi khác",
+    "Kết nối với chủ phòng",
+    "Ngắt kết nối",
+    "Tôi đã sẵn sàng",
+    "Đang chờ người chơi...",
+    "Chủ phòng (P1)",
+    "Tham gia",
+    "Đang tìm...",
+    "Cùng nhau",
+    "Tấn công",
+    "Rời đi",
+    "Kết thúc",
+    "Đóng phòng",
+    "Khi P2-P4 chết",
+    "Giữ nhân vật"
+  ],
+  "ar": [
+    "اللغة",
+    "لغة اللعبة",
+    "اللعب التعاوني",
+    "إعدادات التعاون...",
+    "اللعب عبر الشبكة...",
+    "استضافة لعبة",
+    "الانضمام للعبة",
+    "تلقائي (زمن الاتصال)",
+    "الكاميرا",
+    "مشتركة",
+    "الغش",
+    "تشغيل",
+    "إيقاف",
+    "نعم",
+    "لا",
+    "التحقق من التحديثات",
+    "الوضع",
+    "الألعاب المتاحة",
+    "عنوان المضيف",
+    "المنفذ",
+    "كلمة المرور",
+    "جلب شخصية",
+    "تأخير الإدخال",
+    "المعارك",
+    "إظهار زمن الاتصال",
+    "فتح اللعبة للاعبين آخرين",
+    "الاتصال بالمضيف",
+    "قطع الاتصال",
+    "أنا جاهز",
+    "انتظار اللاعبين...",
+    "المضيف (P1)",
+    "انضمام",
+    "جار البحث...",
+    "معًا",
+    "هجوم",
+    "مغادرة",
+    "انتهت اللعبة",
+    "إنهاء الاستضافة",
+    "عند موت P2-P4",
+    "الاحتفاظ بالشخصيات"
+  ],
+  "cs": [
+    "Jazyk",
+    "Jazyk hry",
+    "Kooperace",
+    "Nastavení kooperace...",
+    "Síťová hra...",
+    "Založit hru",
+    "Připojit se",
+    "Auto (ping)",
+    "Kamera",
+    "Společná",
+    "Cheaty",
+    "Zap.",
+    "Vyp.",
+    "Ano",
+    "Ne",
+    "Zkontrolovat aktualizace",
+    "Režim",
+    "Nalezené hry",
+    "IP hostitele",
+    "Port",
+    "Heslo",
+    "Přinést postavu",
+    "Zpoždění vstupu",
+    "Souboje",
+    "Zobrazit ping",
+    "Otevřít hru pro ostatní",
+    "Připojit k hostiteli",
+    "Odpojit",
+    "Připraven",
+    "Čekání na hráče...",
+    "Hostitel (P1)",
+    "Připojit se",
+    "Hledání...",
+    "Společně",
+    "Zaútočit",
+    "Odejít",
+    "Konec hry",
+    "Zavřít hru",
+    "Smrt P2-P4",
+    "Zachovat postavy"
+  ],
+  "hu": [
+    "Nyelv",
+    "Játék nyelve",
+    "Kooperatív",
+    "Kooperatív beállítások...",
+    "Hálózati játék...",
+    "Játék indítása",
+    "Csatlakozás",
+    "Automatikus (ping)",
+    "Kamera",
+    "Közös",
+    "Csalások",
+    "Be",
+    "Ki",
+    "Igen",
+    "Nem",
+    "Frissítések keresése",
+    "Mód",
+    "Talált játékok",
+    "Gazda IP-címe",
+    "Port",
+    "Jelszó",
+    "Karakter betöltése",
+    "Bemeneti késés",
+    "Harcok",
+    "Ping kijelzése",
+    "Játék megnyitása másoknak",
+    "Kapcsolódás a gazdához",
+    "Kilépés",
+    "Készen állok",
+    "Várakozás játékosokra...",
+    "Gazda (P1)",
+    "Csatlakozás",
+    "Keresés...",
+    "Együtt",
+    "Támadás",
+    "Távozás",
+    "Játék vége",
+    "Játék bezárása",
+    "P2-P4 halálakor",
+    "Karakterek megtartása"
+  ],
+  "nl": [
+    "Taal",
+    "Speltaal",
+    "Coöp",
+    "Coöp-instellingen...",
+    "Netwerkspel...",
+    "Spel hosten",
+    "Online meedoen",
+    "Auto (ping)",
+    "Camera",
+    "Gedeeld",
+    "Cheats",
+    "Aan",
+    "Uit",
+    "Ja",
+    "Nee",
+    "Updates zoeken",
+    "Modus",
+    "Spellen gevonden",
+    "IP van host",
+    "Poort",
+    "Wachtwoord",
+    "Personage meenemen",
+    "Invoervertraging",
+    "Gevechten",
+    "Ping tonen",
+    "Spel openen voor anderen",
+    "Verbinden met host",
+    "Verbinding verbreken",
+    "Ik ben klaar",
+    "Wachten op spelers...",
+    "Host (P1)",
+    "Meedoen",
+    "Zoeken...",
+    "Samen",
+    "Aanvallen",
+    "Vertrekken",
+    "Spel afgelopen",
+    "Spel sluiten",
+    "Dood van P2-P4",
+    "Personages behouden"
+  ],
+  "ro": [
+    "Limbă",
+    "Limba jocului",
+    "Cooperare",
+    "Setări cooperare...",
+    "Joc în rețea...",
+    "Găzduiește",
+    "Alătură-te",
+    "Automat (ping)",
+    "Cameră",
+    "Comună",
+    "Trucuri",
+    "Activat",
+    "Dezactivat",
+    "Da",
+    "Nu",
+    "Caută actualizări",
+    "Mod",
+    "Jocuri găsite",
+    "IP gazdă",
+    "Port",
+    "Parolă",
+    "Adu personaj",
+    "Întârziere comenzi",
+    "Lupte",
+    "Arată ping",
+    "Deschide jocul altor jucători",
+    "Conectare la gazdă",
+    "Deconectare",
+    "Sunt gata",
+    "Se așteaptă jucători...",
+    "Gazdă (P1)",
+    "Participă",
+    "Se caută...",
+    "Împreună",
+    "Atacă",
+    "Pleacă",
+    "Sfârșitul jocului",
+    "Închide jocul",
+    "La moartea P2-P4",
+    "Păstrează personajele"
+  ],
+  "sv": [
+    "Språk",
+    "Spelspråk",
+    "Samarbete",
+    "Samarbetsinställningar...",
+    "Nätverksspel...",
+    "Skapa spel",
+    "Anslut online",
+    "Auto (ping)",
+    "Kamera",
+    "Delad",
+    "Fusk",
+    "På",
+    "Av",
+    "Ja",
+    "Nej",
+    "Sök efter uppdateringar",
+    "Läge",
+    "Hittade spel",
+    "Värdens IP",
+    "Port",
+    "Lösenord",
+    "Ta med figur",
+    "Inmatningsfördröjning",
+    "Strider",
+    "Visa ping",
+    "Öppna spelet för andra",
+    "Anslut till värden",
+    "Koppla från",
+    "Jag är redo",
+    "Väntar på spelare...",
+    "Värd (P1)",
+    "Anslut",
+    "Söker...",
+    "Tillsammans",
+    "Anfall",
+    "Lämna",
+    "Spelet slut",
+    "Stäng spelet",
+    "När P2-P4 dör",
+    "Behåll figurer"
+  ],
+  "fi": [
+    "Kieli",
+    "Pelin kieli",
+    "Yhteispeli",
+    "Yhteispelin asetukset...",
+    "Verkkopeli...",
+    "Luo peli",
+    "Liity peliin",
+    "Auto (viive)",
+    "Kamera",
+    "Yhteinen",
+    "Huijaukset",
+    "Päällä",
+    "Pois",
+    "Kyllä",
+    "Ei",
+    "Tarkista päivitykset",
+    "Tila",
+    "Löydetyt pelit",
+    "Isännän IP",
+    "Portti",
+    "Salasana",
+    "Tuo hahmo",
+    "Syöttöviive",
+    "Taistelut",
+    "Näytä viive",
+    "Avaa peli muille pelaajille",
+    "Yhdistä isäntään",
+    "Katkaise yhteys",
+    "Olen valmis",
+    "Odotetaan pelaajia...",
+    "Isäntä (P1)",
+    "Liity",
+    "Haetaan...",
+    "Yhdessä",
+    "Hyökkää",
+    "Poistu",
+    "Peli päättyi",
+    "Sulje peli",
+    "P2-P4 kuolevat",
+    "Säilytä hahmot"
+  ]
+};
+    const gamePacks = window.$coopGamePacks || {en:''};
+    const uiCodes = Object.keys(uiNames);
+    const downloads = window.$coopDownloads || {};
+    const sources = window.$coopSources || {};
+    const builtins = window.$coopBuiltin || {};
+    const customNames = window.$coopCustom || {};
+    const gameCodes = uiCodes.concat(['ca'],Object.keys(customNames).filter(k => k !== 'ca' && uiCodes.indexOf(k) < 0)).filter(k => Object.prototype.hasOwnProperty.call(gamePacks,k) || downloads[k] || (window.$coopImport && k !== "ru" && k !== "ca"));
+    const gameName = k => (customNames[k] && customNames[k].name) || (k === 'ca' ? 'Català' : uiNames[k]) || k.toUpperCase();
+    const needsDownload = k => downloads[k] && !gamePacks[k];
+    const needsImport = k => k !== "en" && !downloads[k] && !gamePacks[k];
+    let downloading = false;
+    // Draw Arabic runs together so the canvas can shape and reorder connected letters.
+    if (window.$coopGameLang === 'ar') {
+        const drawChar = Window_Base.prototype.processNormalCharacter;
+        Window_Base.prototype.processNormalCharacter = function(state) {
+            const run = /^[^\x1b\n\r\f]+/.exec(state.text.slice(state.index));
+            if (!run || !/[؀-ۿ]/.test(run[0])) return drawChar.call(this,state);
+            state.index += run[0].length;
+            const w = this.textWidth(run[0]);
+            this.contents.drawText(run[0],state.x,state.y,w + 4,state.height);
+            state.x += w;
+        };
+    }
+    function menuText(text) {
+        if (typeof text !== 'string') return text;
+        const id = coopSettings.uiLanguage;
+        if (id === 'ru' && text.indexOf('← → Choose.') === 0) return '← → Выбор. ОК применить. MT — автоперевод. Сохранитесь и перезапустите игру.';
+        if (id === 'ru') return text === 'Game language' ? 'Язык игры' : trRu(text);
+        if (!menuData[id]) return text;
+        const key = text.trim().replace(/^< (.+) >$/, '$1');
+        const i = menuKeys.indexOf(key);
+        return i < 0 ? text : text.replace(key, menuData[id][i]);
     }
     function tr(text) {
         return coopLanguage() === 'ru' ? trRu(text) : text;
@@ -707,10 +1446,6 @@
 
     function canUnionLights() {
         return dstInMode() !== null;
-    }
-
-    function canSplit() {
-        return !!getRenderer() && typeof PIXI !== 'undefined' && !!PIXI.RenderTexture;
     }
 
     function inScene(klass) {
@@ -961,103 +1696,46 @@
     Input.keyMapper[65] = 'left';     // A
     Input.keyMapper[68] = 'right';    // D
 
-    // Teclas de P2 y P3 por KeyboardEvent.code (no por keyCode: con Bloq Num apagado
-    // el teclado numerico manda los mismos keyCode que las flechas de P2)
-    const P3_NUMPAD = {
-        up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'],
-        ok: ['Numpad0', 'NumpadEnter'], cancel: ['NumpadDecimal'], shift: ['NumpadAdd']
-    };
-    const P3_IJKL = {
-        up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'],
-        ok: ['KeyU'], cancel: ['KeyO'], shift: ['KeyH']
-    };
-
-    // Los mandos entran por el mismo camino que el teclado, con codigos inventados
-    // propios de cada jugador: Pad2A, Pad3Up... (ver CONTROLES: MANDOS)
+    // Only network packets produce virtual buttons for guests.
     const PAD_NAMES = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'A', cancel: 'B', shift: 'X' };
 
     function padCode(n, action) {
         return 'Pad' + n + PAD_NAMES[action];
     }
 
-    function padKeys(n) {
-        const out = {};
-        for (const action of Object.keys(PAD_NAMES)) out[action] = [padCode(n, action)];
-        return out;
-    }
-
-    function joinKeySets(sets) {
-        const out = {};
-        for (const set of sets) {
-            for (const action of Object.keys(set)) out[action] = (out[action] || []).concat(set[action]);
-        }
-        return out;
-    }
-
     // Mientras hay co-op, las teclas de P2..P4 llegan a RPG Maker con un keyCode "virtual"
     // propio de cada jugador, asi nunca se confunden con las de P1 ni entre ellas.
     const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'ok', 'cancel', 'shift'];
     const ACTION_BUTTON = { up: 'up', down: 'down', left: 'left', right: 'right', ok: 'ok', cancel: 'escape' };
-    const PLAYER_KEYS = {};
     const CODE_TO_KEY = {};
     const PLAYER_KEY_MAP = { 2: {}, 3: {}, 4: {} };
     const VIRTUAL_OK = [];
     const KEY_HELP = {};
     const JOIN_KEY_NAME = {};
 
-    // (re)hace las tablas segun P3_KEY_SET y GAMEPADS (los objetos se vacian y se rellenan,
-    // asi quien los tenga guardados ve siempre los valores actuales)
     function rebuildKeyTables() {
-        PLAYER_KEYS[2] = joinKeySets([{
-            up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
-            ok: ['Enter'], cancel: ['Backspace'], shift: ['ShiftRight']
-        }, padKeys(2)]);
-        PLAYER_KEYS[3] = joinKeySets([
-            P3_KEY_SET !== 'ijkl' ? P3_NUMPAD : {},
-            P3_KEY_SET !== 'numpad' ? P3_IJKL : {},
-            padKeys(3)
-        ]);
-        PLAYER_KEYS[4] = padKeys(4); // P4 solo con mando
-
         Object.keys(CODE_TO_KEY).forEach(code => delete CODE_TO_KEY[code]);
         VIRTUAL_OK.length = 0;
         for (let n = 2; n <= MAX_PLAYERS; n++) {
             PLAYER_KEY_MAP[n] = {};
             KEY_ACTIONS.forEach((action, i) => {
                 const vk = 1000 + n * 10 + i;
-                for (const code of (PLAYER_KEYS[n][action] || [])) {
-                    CODE_TO_KEY[code] = { player: n, action: action, vk: vk };
-                }
+                CODE_TO_KEY[padCode(n, action)] = { player: n, action: action, vk: vk };
                 if (ACTION_BUTTON[action]) PLAYER_KEY_MAP[n][vk] = ACTION_BUTTON[action];
                 if (action === 'ok') VIRTUAL_OK.push(vk);
             });
         }
 
-        const parts = [];
-        if (P3_KEY_SET !== 'ijkl') parts.push(['Num 8/5', 'Num 0', 'Num .']);
-        if (P3_KEY_SET !== 'numpad') parts.push(['I/K', 'U', 'O']);
-        if (GAMEPADS) parts.push(['pad', 'A', 'B']);
-        const p3Help = i => parts.map(p => p[i]).join(', ');
-        KEY_HELP[2] = 'Arrows' + (GAMEPADS ? '/pad' : '') + ': move    Enter' + (GAMEPADS ? '/A' : '') +
-            ': select    Backspace' + (GAMEPADS ? '/B' : '') + ': cancel';
-        KEY_HELP[3] = 'Move: ' + p3Help(0) + '   OK: ' + p3Help(1) + '   Back: ' + p3Help(2);
-        KEY_HELP[4] = 'Gamepad: move    A: select    B: cancel';
-        const padJoin = GAMEPADS ? ' / Start on a gamepad' : '';
-        JOIN_KEY_NAME[2] = 'X / Enter' + padJoin;
-        JOIN_KEY_NAME[3] = P3_KEY_SET === 'ijkl' ? 'U' + padJoin : (P3_KEY_SET === 'numpad' ? 'Numpad 0' + padJoin : 'U / Numpad 0' + padJoin);
-        JOIN_KEY_NAME[4] = 'Start on a gamepad';
+        for (let n = 2; n <= MAX_PLAYERS; n++) {
+            KEY_HELP[n] = 'Arrows / WASD: move    Enter / A: select    Esc / B: cancel';
+            JOIN_KEY_NAME[n] = 'OK';
+        }
     }
     rebuildKeyTables();
 
-    function codeOf(e) {
-        if (e.code) return e.code;
-        if (e.keyCode === 16 && e.location === 2) return 'ShiftRight';
-        return '';
-    }
-
     function coopKeyOf(e) {
-        if (!LOCAL_COOP && !e.__net) return null;
-        return CODE_TO_KEY[codeOf(e)] || null;
+        if (!e.__net) return null;
+        return CODE_TO_KEY[e.code] || null;
     }
 
     function virtualEvent(e, k) {
@@ -1106,9 +1784,6 @@
     const _Input_onKeyDown = Input._onKeyDown;
     Input._onKeyDown = function(event) {
         // X en el mapa antes de que P2 se una = unirse (no abre el menu)
-        if (LOCAL_COOP && !coopOn() && event.keyCode === KEY_JOIN && isMapIdle()) {
-            return;
-        }
         const k = coopKeyOf(event);
         if (k && coopActive()) {
             event.preventDefault();
@@ -1166,9 +1841,6 @@
         if (e.keyCode === KEY_CAMERA && !e.repeat && coopOn()) {
             CoopView.cycleCamera();
         }
-        if (LOCAL_COOP && e.keyCode === KEY_JOIN && onMap && !coopOn()) {
-            playerInput[2].join = true;
-        }
 
         const k = coopKeyOf(e);
         if (!k) return;
@@ -1192,7 +1864,6 @@
     }
 
     function coopKeyUp(e) {
-        if (e.keyCode === KEY_JOIN) playerInput[2].join = false;
 
         const k = coopKeyOf(e);
         if (!k) return;
@@ -1212,52 +1883,17 @@
 
     // =========================================================================
     // CONTROLES: MANDOS
-    // Un mando "libre" funciona como siempre (para P1). Al pulsar Start en un mando
-    // libre se une el siguiente jugador (P2, P3 o P4) y el mando pasa a ser suyo:
-    // cada boton se convierte en una "tecla" de ese jugador (Pad3A, Pad3Up...) y
-    // pasa por el mismo camino que el teclado.
-    // =========================================================================
-
-    const PAD_BUTTONS = { 0: 'ok', 1: 'cancel', 2: 'shift', 7: 'shift', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-    const PAD_CAMERA_BUTTON = 8; // Back / Select
-    const PAD_START_BUTTON = 9;
-    const PAD_THRESHOLD = 0.5;
-    const padOwner = {};       // indice del mando -> jugador (2-4)
-    const padPressed = {};     // indice del mando -> { player, actions } ya enviadas como teclas
-    const padButtonsLast = {}; // indice del mando -> { camera, start } del cuadro anterior
-    const padWanted = {};      // jugador -> true: volvio al cargar partida pero su mando no estaba
-    const padSeen = {};        // indice del mando -> true: se ha visto conectado
-
+    // Network input and controller state.
     function fakeKeyEvent(code) {
-        return { code: code, keyCode: 0, key: '', location: 0, repeat: false, preventDefault: function() {} };
-    }
-
-    // el mando con ese indice (no la posicion en la lista)
-    function findPad(pads, index) {
-        for (let i = 0; i < pads.length; i++) {
-            if (pads[i] && pads[i].index === index) return pads[i];
-        }
-        return null;
+        return { code: code, keyCode: -1, key: '', location: 0, repeat: false, preventDefault: function() {} };
     }
 
     function padList(nav) {
         return (nav && nav.getGamepads && nav.getGamepads()) || [];
     }
 
-    // Si la ventana principal no tiene el foco (p.ej. se hizo clic en una ventana de jugador),
-    // Chromium puede no dar los mandos: entonces se leen desde las ventanas de jugador.
     function connectedPads() {
-        const pads = padList(navigator);
-        for (let i = 0; i < pads.length; i++) {
-            if (pads[i] && pads[i].connected) return pads;
-        }
-        for (const nav of coopWindowNavigators()) {
-            const other = padList(nav);
-            for (let i = 0; i < other.length; i++) {
-                if (other[i] && other[i].connected) return other;
-            }
-        }
-        return pads;
+        return padList(navigator);
     }
 
     Input._pollGamepads = function() {
@@ -1268,117 +1904,7 @@
         }
     };
 
-    function readPad(gamepad) {
-        const now = {};
-        const buttons = gamepad.buttons;
-        for (let i = 0; i < buttons.length; i++) {
-            const b = buttons[i];
-            const down = typeof b === 'object' ? (b.pressed || b.value > PAD_THRESHOLD) : b > PAD_THRESHOLD;
-            if (!down) continue;
-            if (PAD_BUTTONS[i]) now[PAD_BUTTONS[i]] = true;
-            if (i === PAD_CAMERA_BUTTON) now.camera = true;
-            if (i === PAD_START_BUTTON) now.start = true;
-        }
-        const axes = gamepad.axes;
-        if (axes[1] < -PAD_THRESHOLD) now.up = true;
-        else if (axes[1] > PAD_THRESHOLD) now.down = true;
-        if (axes[0] < -PAD_THRESHOLD) now.left = true;
-        else if (axes[0] > PAD_THRESHOLD) now.right = true;
-        return now;
-    }
-
-    // teclas de P1 con las que el modo en red repite sus acciones (ver injectAction)
     const P1_NET_BUTTON = { up: 'up', down: 'down', left: 'left', right: 'right', ok: 'ok', cancel: 'escape', shift: 'shift' };
-
-    function sendPadKey(input, n, action, down) {
-        const ev = fakeKeyEvent(padCode(n, action));
-        if (down) {
-            input._onKeyDown(ev);
-            coopKeyDown(ev);
-        } else {
-            input._onKeyUp(ev);
-            coopKeyUp(ev);
-        }
-    }
-
-    // suelta todo lo que el mando tenia pulsado como su jugador
-    function releasePad(input, index) {
-        const st = padPressed[index];
-        if (!st) return;
-        delete padPressed[index];
-        for (const action of Object.keys(st.actions)) sendPadKey(input, st.player, action, false);
-    }
-
-    // suelta lo que el mando tenia pulsado como mando normal de RPG Maker (P1)
-    function releaseBasePad(input, index) {
-        const baseLast = input._gamepadStates[index];
-        if (!baseLast) return;
-        for (let j = 0; j < baseLast.length; j++) {
-            const name = baseLast[j] && input.gamepadMapper[j];
-            if (name) input._currentState[name] = false;
-        }
-        delete input._gamepadStates[index];
-    }
-
-    function padsOf(n) {
-        return Object.keys(padOwner).filter(i => padOwner[i] === n).map(Number);
-    }
-
-    function bindPad(index, n) {
-        releasePad(Input, index);
-        padOwner[index] = n;
-        saveCoopSession();
-    }
-
-    function unbindPad(index) {
-        releasePad(Input, index);
-        delete padOwner[index];
-        saveCoopSession();
-    }
-
-    // Start en un mando libre (en el mapa)
-    function padStart(index) {
-        if (!inScene(Scene_Map) || padOwner[index]) return;
-        // un jugador que volvio al cargar partida y espera su mando
-        for (let n = 2; n <= MAX_PLAYERS; n++) {
-            if (padWanted[n] && coopPlayer(n)) {
-                delete padWanted[n];
-                bindPad(index, n);
-                CoopUI.banner('Gamepad connected', 'Player ' + n, colorOf(n), 110);
-                return;
-            }
-        }
-        // si no, se une el siguiente jugador libre
-        for (let n = 2; n <= MAX_PLAYERS; n++) {
-            if (coopPlayer(n) || playerInput[n].join || CoopState.selecting === n) continue;
-            bindPad(index, n);
-            playerInput[n].join = true;
-            return;
-        }
-        CoopUI.banner('All players have joined', '', '#bbbbbb', 90);
-    }
-
-    // Mandos asignados a jugadores que no llegaron a unirse (menu cancelado, grupo lleno...)
-    // o mandos desconectados con botones pulsados
-    function updatePadBindings() {
-        const pads = connectedPads();
-        for (const key of Object.keys(padOwner)) {
-            const index = Number(key);
-            const n = padOwner[index];
-            if (!coopPlayer(n) && !playerInput[n].join && CoopState.selecting !== n && !CoopState.parked[n]) {
-                unbindPad(index);
-                continue;
-            }
-            const pad = findPad(pads, index);
-            if (!pad || !pad.connected) {
-                releasePad(Input, index);
-                if (padSeen[index]) {
-                    padSeen[index] = false;
-                    setPlayerAway(n, true);
-                }
-            }
-        }
-    }
 
     const _Input_updateGamepadState = Input._updateGamepadState;
     // el modo en red (LocalCoop_Net) se queda los mandos para mandarlos por la red
@@ -1389,62 +1915,19 @@
             padCapture(gamepad);
             return;
         }
-        if (!GAMEPADS) {
-            _Input_updateGamepadState.call(this, gamepad);
-            return;
-        }
-
-        const index = gamepad.index;
-        padSeen[index] = true;
-        const now = readPad(gamepad);
-        const lastButtons = padButtonsLast[index] || {};
-        padButtonsLast[index] = { camera: !!now.camera, start: !!now.start };
-        if (now.start && !lastButtons.start) padStart(index);
-
-        const n = padOwner[index];
-        if (!n) {
-            releasePad(this, index);
-            // mando libre = mando de P1: no responde en el turno o la eleccion de otro jugador
-            if (coopActive() && coopInputOwner() >= 2) {
-                releaseBasePad(this, index);
-                return;
-            }
-            _Input_updateGamepadState.call(this, gamepad);
-            return;
-        }
-
-        // mando recien asignado: soltar lo que tuviera pulsado como P1
-        releaseBasePad(this, index);
-
-        if (now.camera && !lastButtons.camera && coopOn()) CoopView.cycleCamera();
-
-        if (padPressed[index] && padPressed[index].player !== n) releasePad(this, index);
-        const prev = padPressed[index] ? padPressed[index].actions : {};
-        const actions = {};
-        for (const action of KEY_ACTIONS) {
-            if (now[action]) actions[action] = true;
-        }
-        padPressed[index] = { player: n, actions: actions };
-        for (const action of Object.keys(actions)) {
-            if (!prev[action]) sendPadKey(this, n, action, true);
-        }
-        for (const action of Object.keys(prev)) {
-            if (!actions[action]) sendPadKey(this, n, action, false);
-        }
+        _Input_updateGamepadState.call(this, gamepad);
     };
 
-    // =========================================================================
+    // Persist assignments for network snapshots.
     // SESION GUARDADA (AutoRejoin): quien jugaba y con que mando
     // =========================================================================
 
     function saveCoopSession() {
         if (typeof $gameSystem === 'undefined' || !$gameSystem) return;
-        const pads = {};
-        for (const key of Object.keys(padOwner)) pads[padOwner[key]] = Number(key);
         const actors = {};
         extraPlayers().forEach(p => { actors[p.coopIndex()] = p._coopActorId; });
         Object.keys(CoopState.parked).forEach(n => { if (CoopState.parked[n].actorId) actors[n] = CoopState.parked[n].actorId; });
-        $gameSystem._coopSession = { players: extraPlayers().map(p => p.coopIndex()).concat(Object.keys(CoopState.parked).map(Number)), pads: pads, actors: actors };
+        $gameSystem._coopSession = { players: extraPlayers().map(p => p.coopIndex()).concat(Object.keys(CoopState.parked).map(Number)), actors: actors };
     }
 
     // =========================================================================
@@ -2329,64 +2812,9 @@
         return mode >= CAM_P2 && mode <= CAM_P4;
     }
 
-    // ---- CAMARA AUTOMATICA ------------------------------------------------------
-    // Compartida mientras todos caben en pantalla; dividida cuando alguien se aleja.
-    // Para que no parpadee: se divide antes de que nadie llegue al borde, se vuelve a
-    // juntar solo cuando estan bastante mas cerca, y cada cambio espera unos cuadros.
-    const AUTO_SPLIT_MARGIN = { x: 4, y: 3 };    // casillas libres al dividir
-    const AUTO_MERGE_MARGIN = { x: 8, y: 6 };    // casillas libres para volver a juntar
-    const AUTO_SPLIT_FRAMES = 10;
-    const AUTO_MERGE_FRAMES = 40;
-    const autoCamera = { split: false, timer: 0 };
-
     // Una escena que desplaza la camara ("Desplazar mapa") la controla hasta que termina:
     // el mod no la recentra y se ve con camara compartida.
     const eventCamera = { on: false };
-
-    // lo que se ve ahora mismo: en auto, compartida o dividida
-    function viewMode() {
-        if (eventCamera.on && (cameraMode === CAM_AUTO || cameraMode === CAM_SPLIT)) return CAM_SHARED;
-        if (cameraMode !== CAM_AUTO) return cameraMode;
-        return autoCamera.split ? CAM_SPLIT : CAM_SHARED;
-    }
-
-    function playersSpread() {
-        const players = allPlayers();
-        const xs = players.map(p => p._realX);
-        const ys = players.map(p => p._realY);
-        return { w: Math.max.apply(null, xs) - Math.min.apply(null, xs), h: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
-    }
-
-    function resetAutoCamera() {
-        autoCamera.split = false;
-        autoCamera.timer = 0;
-    }
-
-    function updateAutoCamera() {
-        if (cameraMode !== CAM_AUTO || !coopOn() || !canSplit()) {
-            resetAutoCamera();
-            return;
-        }
-        if ($gameMap.isEventRunning()) { // en escenas no se cambia de camara
-            autoCamera.timer = 0;
-            return;
-        }
-        const tilesX = Graphics.width / $gameMap.tileWidth();
-        const tilesY = Graphics.height / $gameMap.tileHeight();
-        const spread = playersSpread();
-        const want = autoCamera.split
-            ? !(spread.w < tilesX - AUTO_MERGE_MARGIN.x && spread.h < tilesY - AUTO_MERGE_MARGIN.y)
-            : (spread.w > tilesX - AUTO_SPLIT_MARGIN.x || spread.h > tilesY - AUTO_SPLIT_MARGIN.y);
-        if (want === autoCamera.split) {
-            autoCamera.timer = 0;
-            return;
-        }
-        autoCamera.timer++;
-        if (autoCamera.timer >= (want ? AUTO_SPLIT_FRAMES : AUTO_MERGE_FRAMES)) {
-            autoCamera.split = want;
-            autoCamera.timer = 0;
-        }
-    }
 
     const _Game_Player_updateScroll = Game_Player.prototype.updateScroll;
 
@@ -2405,8 +2833,8 @@
 
         const W = Graphics.width;
         const H = Graphics.height;
-        let target = $gamePlayer; // P1 y pantalla dividida (la division se arma aparte)
-        const mode = viewMode();
+        let target = $gamePlayer;
+        const mode = cameraMode;
 
         if (mode === CAM_SHARED) {
             const players = allPlayers();
@@ -2434,14 +2862,13 @@
     };
 
     // =========================================================================
-    // VISTA: LUZ DE P2 + PANTALLA DIVIDIDA
+    // CAMARA Y LUZ
     // =========================================================================
 
     const coopHooks = [];
 
     const CoopView = {
         // Para plugins de juego concreto (ver LocalCoop_FearHunger.js). Un gancho puede definir:
-        //   splitPass(spriteset, indice, jugador) / splitPassEnd(spriteset, indice)
         //   canDash(jugador) -> false para impedir el sprint de P2/P3 (p.ej. con un arma equipada)
         //   lightSources(spriteset) -> fuentes de luz extra (ver coopLightSources)
         registerHook(h) { coopHooks.push(h); },
@@ -2462,6 +2889,7 @@
         // el texto en el idioma del mod (ver IDIOMA DEL MOD)
         tr(text) { return tr(text); },
         language() { return coopLanguage(); },
+        menuText: menuText,
         // el nombre en ingles de un objeto de la base de datos (kind: 'Items', 'States', 'Enemies'...)
         englishName(kind, obj) { return englishName(kind, obj); },
         // un jugador en espera: { actorId, any } (o null)
@@ -2471,9 +2899,9 @@
         askPlayer() { return CoopState.askPlayer; },
         // el idioma del juego (y del mod): como al cambiar "Language" en los ajustes
         setGameLanguage(value) {
-            coopSettings.language = value;
-            applyCoopSettings('language');
-            setGameLanguage(value);
+            if (!setGameLanguage(value)) return false;
+            coopSettings.gameLanguage = value;
+            return true;
         },
         i18nTable() { return I18N_RU_EXACT; }, // (para pruebas: que quepa)
         // un truco encendido (y los trucos permitidos)
@@ -2505,17 +2933,13 @@
         p2ActorId() { return $gamePlayer2 ? $gamePlayer2._coopActorId || 0 : 0; },
         p2Actor() { return this.actorOf($gamePlayer2); },
         cycleCamera() {
-            // salta la pantalla dividida si no se puede y las camaras de jugadores que no estan
             let i = Math.max(0, CAM_ORDER.indexOf(cameraMode));
             do {
                 i = (i + 1) % CAM_ORDER.length;
                 cameraMode = CAM_ORDER[i];
-            } while (((cameraMode === CAM_SPLIT || cameraMode === CAM_AUTO) && !canSplit()) ||
-                (isPlayerCamera(cameraMode) && !coopPlayer(cameraPlayerIndex(cameraMode))));
-            resetAutoCamera();
+            } while (isPlayerCamera(cameraMode) && !coopPlayer(cameraPlayerIndex(cameraMode)));
             if (typeof SoundManager !== 'undefined') SoundManager.playCursor();
-            CoopUI.banner(CAM_NAMES[cameraMode], cameraMode === CAM_AUTO
-                ? 'Splits when you walk apart  -  G to change' : 'Press G to change camera', '#bbbbbb', 90);
+            CoopUI.banner(CAM_NAMES[cameraMode], 'Press G to change camera', '#bbbbbb', 90);
         },
         banner(title, sub, color, duration) {
             CoopUI.banner(title, sub, color, duration);
@@ -2551,6 +2975,7 @@
         // al empezar una partida en red: estos jugadores entran solos al cargar el mapa
         // actors: { jugador: actorId } = el personaje de cada uno (si esta en el grupo)
         forceRestore(players, actors) {
+            if (!window.CoopNet || !window.CoopNet.active) return;
             CoopState.restore = { players: players.slice(), pads: {}, actors: Object.assign({}, actors || {}) };
         },
         setAway(n, on, takeover) {
@@ -2605,11 +3030,9 @@
         setCamera(name) {
             if (CAM_BY_NAME[name] !== undefined) cameraMode = CAM_BY_NAME[name];
         },
-        // lo que se ve (en auto: compartida o dividida)
         mode() {
-            return viewMode();
+            return cameraMode;
         },
-        // lo elegido con G (puede ser auto = 6)
         cameraSetting() {
             return cameraMode;
         }
@@ -2622,29 +3045,29 @@
     }
     const _Window_Base_drawText_tr = Window_Base.prototype.drawText;
     Window_Base.prototype.drawText = function(text) {
-        if (isCoopWindow(this) && typeof text === 'string') arguments[0] = tr(text);
+        if (isCoopWindow(this) && typeof text === 'string') arguments[0] = menuText(text);
         return _Window_Base_drawText_tr.apply(this, arguments);
     };
     const _Window_Base_drawTextEx_tr = Window_Base.prototype.drawTextEx;
     Window_Base.prototype.drawTextEx = function(text) {
-        if (isCoopWindow(this) && typeof text === 'string') arguments[0] = tr(text);
+        if (isCoopWindow(this) && typeof text === 'string') arguments[0] = menuText(text);
         return _Window_Base_drawTextEx_tr.apply(this, arguments);
     };
     // las entradas del co-op en el menu, en Opciones (y su categoria) y en el titulo, y sus ayudas
     const COOP_MENU_NAMES = ['Co-op', 'Co-op settings...', 'Network game...', 'Host online', 'Join online'];
-    const COOP_MENU_HELPS = ['Camera, split screen, gamepads and keys of the local co-op.', 'Open the local co-op settings.',
+    const COOP_MENU_HELPS = ['Online co-op settings and language.', 'Open co-op settings.',
         'Play over the local network, each player on their own PC.'];
     [window.Window_MenuCommand, window.Window_Options, window.Window_OptionsCategory, window.Window_TitleCommand].forEach(cls => {
         if (!cls || !cls.prototype.commandName) return;
         const orig = cls.prototype.commandName;
         cls.prototype.commandName = function(index) {
             const name = orig.call(this, index);
-            return COOP_MENU_NAMES.indexOf(name) >= 0 ? tr(name) : name;
+            return COOP_MENU_NAMES.indexOf(name) >= 0 ? menuText(name) : name;
         };
     });
     const _Window_Help_setText_tr = Window_Help.prototype.setText;
     Window_Help.prototype.setText = function(text) {
-        return _Window_Help_setText_tr.call(this, COOP_MENU_HELPS.indexOf(text) >= 0 ? tr(text) : text);
+        return _Window_Help_setText_tr.call(this, COOP_MENU_HELPS.indexOf(text) >= 0 ? menuText(text) : text);
     };
     // la letra de las ventanas: con cirilico (despues de todos los plugins: algunos la cambian)
     const _Scene_Boot_start_cyr = Scene_Boot.prototype.start;
@@ -2738,50 +3161,6 @@
         return list;
     };
 
-    // En cada vista solo se dibujan los personajes que caen dentro (con margen para sprites
-    // altos): Termina tiene mapas con cientos de eventos y sin esto se dibujaban todos en cada
-    // vista. "original" = renderable que tenia cada sprite antes de las vistas.
-    const CULL_MARGIN = 240;
-    Spriteset_Map.prototype.coopCullCharacters = function(areaW, areaH, original) {
-        const list = this._characterSprites;
-        for (let k = 0; k < list.length; k++) {
-            const sp = list[k];
-            if (!original[k]) continue;
-            sp.renderable = sp.x > -CULL_MARGIN && sp.x < areaW + CULL_MARGIN &&
-                sp.y > -CULL_MARGIN && sp.y < areaH + CULL_MARGIN * 2;
-        }
-    };
-
-    // Sincroniza posiciones de sprites con la camara actual
-    Spriteset_Map.prototype.coopSyncToCamera = function() {
-        this.updateParallax();
-        this.updateTilemap();
-        this.updateWeather();
-        for (const s of this._characterSprites) {
-            s.updatePosition();
-        }
-        if (this._balloonSprites) {
-            for (const b of this._balloonSprites) {
-                if (b.updatePosition) b.updatePosition();
-            }
-        }
-        if (this._destinationSprite) this._destinationSprite.visible = false;
-
-        // capas de imagen de GALV_LayerGraphics (arte de los mapas de Look Outside):
-        // se reposicionan sin avanzar su animacion
-        for (const c of this._tilemap.children) {
-            if (typeof c.lValue === 'function' && typeof c.updatePosition === 'function') {
-                const v = c.lValue();
-                if (!v) continue;
-                const cx = v.currentx;
-                const cy = v.currenty;
-                c.updatePosition(v);
-                v.currentx = cx;
-                v.currenty = cy;
-            }
-        }
-    };
-
     // ---- LUZ COMPARTIDA: une el hueco de luz de todos los jugadores -----------
 
     // Si el juego quita la imagen de luz (p.ej. Termina apaga y vuelve a poner el circulo de vision
@@ -2869,402 +3248,20 @@
         }
     };
 
-    // ---- PANTALLA DIVIDIDA ------------------------------------------------------
-
-    const SPLIT_GAP = 4;
-
-    function quarters(W, H) {
-        const hw = Math.floor((W - SPLIT_GAP) / 2);
-        const hh = Math.floor((H - SPLIT_GAP) / 2);
-        const x2 = hw + SPLIT_GAP;
-        const y2 = hh + SPLIT_GAP;
-        return [
-            { x: 0, y: 0, w: hw, h: hh }, { x: x2, y: 0, w: hw, h: hh },
-            { x: 0, y: y2, w: hw, h: hh }, { x: x2, y: y2, w: hw, h: hh }
-        ];
-    }
-
-    // Rectangulos de cada vista: 2 jugadores = mitades, 4 = cuadricula de 2x2. Con 3 depende de
-    // Split3Layout: triangle (dos arriba, una abajo centrada), grid (2x2 con panel) o big.
-    function splitViewports(count, W, H) {
-        const hw = Math.floor((W - SPLIT_GAP) / 2);
-        const hh = Math.floor((H - SPLIT_GAP) / 2);
-        const x2 = hw + SPLIT_GAP;
-        const y2 = hh + SPLIT_GAP;
-        if (count >= 4) return quarters(W, H);
-        if (count === 3 && SPLIT3_LAYOUT === 'grid') return quarters(W, H).slice(0, 3);
-        if (count === 3 && SPLIT3_LAYOUT === 'triangle') {
-            // dos arriba y una abajo en el centro, las tres del mismo tamano
-            const q = quarters(W, H);
-            return [q[0], q[1], { x: Math.floor((W - q[2].w) / 2), y: q[2].y, w: q[2].w, h: q[2].h }];
-        }
-        if (count <= 2) {
-            return SPLIT_VERTICAL
-                ? [{ x: 0, y: 0, w: hw, h: H }, { x: x2, y: 0, w: hw, h: H }]
-                : [{ x: 0, y: 0, w: W, h: hh }, { x: 0, y: y2, w: W, h: hh }];
-        }
-        return SPLIT_VERTICAL
-            ? [{ x: 0, y: 0, w: hw, h: H }, { x: x2, y: 0, w: hw, h: hh }, { x: x2, y: y2, w: hw, h: hh }]
-            : [{ x: 0, y: 0, w: W, h: hh }, { x: 0, y: y2, w: hw, h: hh }, { x: x2, y: y2, w: hw, h: hh }];
-    }
-
-    // ---- ALEJAR LA CAMARA EN CADA VISTA ----------------------------------------
-    // Cada vista dibuja el escenario reducido para ver mas mapa. Lo mas lejos posible es
-    // ver tanto como la pantalla entera: el mapa de baldosas, las capas de imagen y las
-    // luces solo se calculan para ese tamano.
-
-    let splitZoomStep = SPLIT_ZOOM_START === undefined ? 0 : SPLIT_ZOOM_START;
-    const SPLIT_ZOOM_NAMES = ['far (full view)', 'far', 'medium', 'close', 'close (no zoom)'];
-
-    function splitZoomFor(vp, W, H) {
-        const min = Math.min(1, Math.max(vp.w / W, vp.h / H));
-        return min + (1 - min) * (splitZoomStep / SPLIT_ZOOM_STEPS);
-    }
-
-    const KEY_ZOOM_OUT = 189; // -
-    const KEY_ZOOM_IN = 187;  // =
-    window.addEventListener('keydown', function(e) {
-        if (e.keyCode !== KEY_ZOOM_OUT && e.keyCode !== KEY_ZOOM_IN) return;
-        if (!coopOn() || viewMode() !== CAM_SPLIT || !inScene(Scene_Map)) return;
-        const step = Math.max(0, Math.min(SPLIT_ZOOM_STEPS, splitZoomStep + (e.keyCode === KEY_ZOOM_IN ? 1 : -1)));
-        if (step === splitZoomStep) return;
-        splitZoomStep = step;
-        if (typeof SoundManager !== 'undefined') SoundManager.playCursor();
-        CoopUI.banner('Split view: ' + SPLIT_ZOOM_NAMES[step], '-  farther      =  closer', '#bbbbbb', 70);
-    });
-
-    // Hueco libre de la cuadricula con 3 jugadores: ahi va el panel del grupo
-    function splitPanelRect(count, W, H) {
-        return (count === 3 && SPLIT3_LAYOUT === 'grid') ? quarters(W, H)[3] : null;
-    }
-
-    function drawGauge(bmp, x, y, w, value, max, color, label) {
-        const h = 14;
-        bmp.fillRect(x, y, w, h, '#2a2a2a');
-        const rate = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
-        bmp.fillRect(x, y, Math.floor(w * rate), h, color);
-        bmp.fontSize = 13;
-        bmp.textColor = '#ffffff';
-        bmp.drawText(label + ' ' + value + '/' + max, x + 4, y - 5, w - 8, 24, 'left');
-    }
-
-    // Panel con el grupo: de que jugador es cada personaje y sus PV/PM
-    function drawCoopPanel(bmp) {
-        const w = bmp.width;
-        const h = bmp.height;
-        bmp.clear();
-        bmp.fillRect(0, 0, w, h, '#0c0c10');
-        bmp.fontFace = mainFont();
-        bmp.outlineColor = 'rgba(0,0,0,0.9)';
-        bmp.outlineWidth = 3;
-        bmp.fontSize = 20;
-        bmp.textColor = '#d8d8d8';
-        bmp.drawText(tr('PARTY'), 16, 6, w - 32, 28, 'left');
-        bmp.fontSize = 15;
-        bmp.textColor = '#8a8a8a';
-        bmp.drawText(tr('G: camera'), 16, 6, w - 32, 28, 'right');
-
-        const members = $gameParty.members().slice(0, 4);
-        const rowH = Math.floor((h - 40) / 4);
-        const hpLabel = (typeof TextManager !== 'undefined' && TextManager.hpA) || 'HP';
-        const mpLabel = (typeof TextManager !== 'undefined' && TextManager.mpA) || 'MP';
-        members.forEach((actor, i) => {
-            const y = 40 + i * rowH;
-            const owner = battleOwnerOf(actor);
-            const color = colorOf(owner);
-            bmp.fillRect(12, y + 2, 4, rowH - 8, color);
-            bmp.fontSize = 18;
-            bmp.textColor = color;
-            bmp.drawText('P' + owner, 24, y - 2, 40, 24, 'left');
-            bmp.textColor = actor.isDead() ? '#888888' : '#ffffff';
-            bmp.drawText(actor.name() + (actor.isDead() ? tr('  (dead)') : ''), 64, y - 2, w - 80, 24, 'left');
-            const gw = Math.floor((w - 88) / 2);
-            drawGauge(bmp, 24, y + 26, gw, actor.hp, actor.mhp, '#b03a2e', hpLabel);
-            drawGauge(bmp, 24 + gw + 16, y + 26, gw, actor.mp, actor.mmp, '#2471a3', mpLabel);
-        });
-    }
-
-    Spriteset_Map.prototype.coopUpdatePanel = function(scene, rect) {
-        const st = this._coopSplit;
-        if (!rect) {
-            if (st.panel && st.panel.parent) st.panel.parent.removeChild(st.panel);
-            return;
-        }
-        if (!st.panel || st.panel.bitmap.width !== rect.w || st.panel.bitmap.height !== rect.h) {
-            if (st.panel && st.panel.parent) st.panel.parent.removeChild(st.panel);
-            st.panel = new Sprite(new Bitmap(rect.w, rect.h));
-            st.panelTick = 0;
-        }
-        if (st.panel.parent !== scene) scene.addChildAt(st.panel, Math.max(0, scene.children.indexOf(this)));
-        st.panel.x = rect.x;
-        st.panel.y = rect.y;
-        if (--st.panelTick <= 0) {
-            st.panelTick = 15;
-            drawCoopPanel(st.panel.bitmap);
-        }
-    };
-
-    // ---- UN "LIENZO" DE BALDOSAS POR VISTA ------------------------------------------
-    // ShaderTilemap rehace la geometria de las baldosas cada vez que la camara cambia de casilla.
-    // En pantalla dividida la camara salta de un jugador a otro en cada vista, asi que se rehacia
-    // todo varias veces por cuadro. Cada vista tiene ahora sus propias capas de baldosas y solo se
-    // rehacen cuando su jugador cambia de casilla (o cuando el juego cambia el mapa).
-
-    function tileCacheOf(tm) {
-        if (!tm || !tm.lowerZLayer || !tm.lowerLayer || !tm.upperLayer || typeof PIXI === 'undefined' || !PIXI.tilemap) return null;
-        if ($gameMap.useUltraMode7) return null; // Mode 7 dibuja las baldosas a su manera
-        if (!tm._coopTileCache) {
-            tm._coopTileCache = {
-                current: 0,
-                views: [{ lower: tm.lowerLayer, upper: tm.upperLayer, startX: tm._lastStartX, startY: tm._lastStartY, dirty: false }]
-            };
-        }
-        return tm._coopTileCache;
-    }
-
-    function tileBitmaps(tm) {
-        return tm.bitmaps.map(x => x._baseTexture ? new PIXI.Texture(x._baseTexture) : x);
-    }
-
-    function newTileView(tm) {
-        const parameters = PluginManager.parameters('ShaderTilemap') || {};
-        const useSquare = Number(parameters.hasOwnProperty('squareShader') ? parameters['squareShader'] : 0);
-        const bitmaps = tileBitmaps(tm);
-        const lower = new PIXI.tilemap.CompositeRectTileLayer(0, bitmaps, useSquare);
-        lower.shadowColor = new Float32Array([0.0, 0.0, 0.0, 0.5]);
-        const upper = new PIXI.tilemap.CompositeRectTileLayer(4, bitmaps, useSquare);
-        return { lower: lower, upper: upper, startX: null, startY: null, dirty: true };
-    }
-
-    // Pone en el mapa las capas de la vista i (las crea la primera vez)
-    function useTileView(tm, cache, i) {
-        if (cache.current !== i) {
-            const cur = cache.views[cache.current];
-            cur.startX = tm._lastStartX;
-            cur.startY = tm._lastStartY;
-            const v = cache.views[i] || (cache.views[i] = newTileView(tm));
-            tm.lowerZLayer.removeChild(tm.lowerLayer);
-            tm.upperZLayer.removeChild(tm.upperLayer);
-            tm.lowerLayer = v.lower;
-            tm.upperLayer = v.upper;
-            tm.lowerZLayer.addChildAt(v.lower, 0);
-            tm.upperZLayer.addChildAt(v.upper, 0);
-            tm._lastStartX = v.startX;
-            tm._lastStartY = v.startY;
-            cache.current = i;
-        }
-        const v = cache.views[i];
-        if (v.dirty) tm._needsRepaint = true;
-        v.dirty = false;
-    }
-
-    // Si el juego cambia el tileset, tambien las capas de las demas vistas
-    const _ShaderTilemap_refreshTileset = ShaderTilemap.prototype.refreshTileset;
-    ShaderTilemap.prototype.refreshTileset = function() {
-        _ShaderTilemap_refreshTileset.call(this);
-        const cache = this._coopTileCache;
-        if (!cache) return;
-        const bitmaps = tileBitmaps(this);
-        cache.views.forEach((v, i) => {
-            if (i === cache.current) return;
-            v.lower.setBitmaps(bitmaps);
-            v.upper.setBitmaps(bitmaps);
-            v.dirty = true;
-        });
-    };
-
-    const _ShaderTilemap_paintAllTiles = ShaderTilemap.prototype._paintAllTiles;
-    ShaderTilemap.prototype._paintAllTiles = function(startX, startY) {
-        const t0 = perfNow();
-        _ShaderTilemap_paintAllTiles.call(this, startX, startY);
-        perfAdd('tiles', t0);
-    };
-
-    Spriteset_Map.prototype.coopSplitRender = function() {
-        const tViews = perfNow();
-        try {
-            this.coopSplitRenderViews();
-        } finally {
-            perfAdd('views', tViews);
-        }
-    };
-
-    Spriteset_Map.prototype.coopSplitRenderViews = function() {
-        const r = getRenderer();
-        if (!r) return;
-        const scene = this.parent;
-        if (!scene) return;
-
-        const W = Graphics.width;
-        const H = Graphics.height;
-        const players = allPlayers();
-        const vps = splitViewports(players.length, W, H);
-
-        let st = this._coopSplit;
-        if (!st) {
-            st = this._coopSplit = {
-                rts: [],
-                sprites: [],
-                divider: new PIXI.Graphics()
-            };
-        }
-        // Con ventanas por jugador (F9) cada vista se dibuja a pantalla completa (lo que se ve
-        // jugando solo) y aqui se reduce a su recuadro; cada ventana la muestra entera.
-        st.windowMode = coopWindowsOn();
-        const sizes = vps.map(vp => st.windowMode ? { w: W, h: H } : { w: vp.w, h: vp.h });
-        while (st.rts.length < vps.length) {
-            const size = sizes[st.rts.length];
-            const rt = makeRenderTexture(size.w, size.h);
-            st.rts.push(rt);
-            st.sprites.push(new PIXI.Sprite(rt));
-        }
-        vps.forEach((vp, i) => {
-            if (st.rts[i].width !== sizes[i].w || st.rts[i].height !== sizes[i].h) st.rts[i].resize(sizes[i].w, sizes[i].h);
-            st.sprites[i].position.set(vp.x, vp.y);
-            st.sprites[i].scale.set(vp.w / sizes[i].w, vp.h / sizes[i].h);
-        });
-
-        // orden en la escena: separador (fondo), vistas, y despues el escenario (solo imagenes)
-        const used = st.sprites.slice(0, vps.length);
-        if (st.divider.parent !== scene || used.some(s => s.parent !== scene) ||
-            st.sprites.some((s, i) => i >= vps.length && s.parent)) {
-            for (const s of st.sprites) if (s.parent) s.parent.removeChild(s);
-            if (st.divider.parent) st.divider.parent.removeChild(st.divider);
-            scene.addChildAt(st.divider, 0);
-            used.forEach((s, i) => scene.addChildAt(s, i + 1));
-        }
-        st.divider.clear();
-        // fondo negro, marco gris alrededor de cada vista (los huecos sin vista quedan negros)
-        st.divider.beginFill(0x000000, 1);
-        st.divider.drawRect(0, 0, W, H);
-        st.divider.endFill();
-        st.divider.beginFill(0x9a9a9a, 1);
-        for (const vp of vps) st.divider.drawRect(vp.x - SPLIT_GAP, vp.y - SPLIT_GAP, vp.w + SPLIT_GAP * 2, vp.h + SPLIT_GAP * 2);
-        st.divider.endFill();
-        st.divider.beginFill(0x000000, 1);
-        for (const vp of vps) st.divider.drawRect(vp.x, vp.y, vp.w, vp.h);
-        st.divider.endFill();
-        this.coopUpdatePanel(scene, splitPanelRect(players.length, W, H));
-
-        // detectar las luces con la camara principal (centrada en P1) antes de moverla
-        const sources = this.coopLightSources();
-        this.coopDropStaleLights(sources);
-        const lights = sources.map(d => d.sprite);
-
-        const saved = [$gameMap._displayX, $gameMap._displayY, $gameMap._parallaxX, $gameMap._parallaxY];
-        const savedTransform = [this.scale.x, this.scale.y, this.x, this.y];
-        // personajes ocultos por estar fuera de cada vista (se restauran al final)
-        const culled = this._characterSprites.map(sp => sp.renderable);
-        // el juego pidio repintar el mapa (cambio de baldosas...): vale para todas las vistas
-        const tiles = tileCacheOf(this._tilemap);
-        if (tiles && this._tilemap._needsRepaint) tiles.views.forEach(v => { v.dirty = true; });
-
-        this.renderable = true;
-        this.children.forEach(c => { c.visible = true; });
-
-        for (let i = 0; i < vps.length; i++) {
-            // con ventanas por jugador: la vista de P2-P4 solo hace falta cuando su ventana se actualiza
-            if (st.windowMode && i > 0 && !coopWindowDue(players[i].coopIndex())) continue;
-            // cada vista con su propia escala (sin el zoom de pantalla del juego, que es para la pantalla entera)
-            const zoom = splitZoomFor(sizes[i], W, H);
-            this.scale.set(zoom, zoom);
-            this.x = Math.round($gameScreen.shake()) * zoom;
-            this.y = 0;
-            applyCamera(cameraFor(players[i], sizes[i].w / zoom, sizes[i].h / zoom));
-            this.coopSyncToCamera();
-            this.coopCullCharacters(sizes[i].w / zoom, sizes[i].h / zoom, culled);
-            const tLight = perfNow();
-            coopHooks.forEach(h => h.splitPass && h.splitPass(this, i, players[i]));
-            perfAdd('light', tLight);
-            for (const pic of this._pictureContainer.children) {
-                pic.renderable = lights.indexOf(pic) >= 0;
-            }
-            for (const d of sources) {
-                const l = d.sprite;
-                if (l._coopLight && l._coopLight.out) l._coopLight.out.visible = false;
-                const pos = d.pos(players[i]);
-                l.x = pos[0];
-                l.y = pos[1];
-            }
-            if (tiles) useTileView(this._tilemap, tiles, i);
-            const tDraw = perfNow();
-            r.render(this, st.rts[i], true);
-            perfAdd('viewDraw', tDraw);
-            coopHooks.forEach(h => h.splitPassEnd && h.splitPassEnd(this, i));
-        }
-
-        this._characterSprites.forEach((sp, k) => { sp.renderable = culled[k]; });
-        $gameMap._displayX = saved[0];
-        $gameMap._displayY = saved[1];
-        $gameMap._parallaxX = saved[2];
-        $gameMap._parallaxY = saved[3];
-        this.scale.set(savedTransform[0], savedTransform[1]);
-        this.x = savedTransform[2];
-        this.y = savedTransform[3];
-        this.coopSyncToCamera();
-
-        // el render final del escenario solo dibuja las imagenes (a pantalla completa);
-        // el mapa, las luces, el clima, etc. ya estan dentro de cada vista
-        this.children.forEach(c => {
-            if (c !== this._pictureContainer && c !== this._timerSprite) c.visible = false;
-        });
-        for (const pic of this._pictureContainer.children) {
-            pic.renderable = lights.indexOf(pic) < 0;
-        }
-    };
-
-    Spriteset_Map.prototype.coopSplitOff = function() {
-        const st = this._coopSplit;
-        if (!st || !st.active) return;
-        st.active = false;
-        for (const s of st.sprites) if (s.parent) s.parent.removeChild(s);
-        if (st.divider.parent) st.divider.parent.removeChild(st.divider);
-        if (st.panel && st.panel.parent) st.panel.parent.removeChild(st.panel);
-        this.children.forEach(c => { c.visible = true; });
-        for (const pic of this._pictureContainer.children) pic.renderable = true;
-        this.coopSyncToCamera();
-    };
-
     const _Spriteset_Map_update = Spriteset_Map.prototype.update;
     Spriteset_Map.prototype.update = function() {
         _Spriteset_Map_update.call(this);
 
         if (!coopOn()) {
-            this.coopSplitOff();
             this.coopLightsOff();
             return;
         }
 
-        // con ventanas por jugador siempre hay pantalla dividida: cada ventana copia su vista
-        if ((viewMode() === CAM_SPLIT || coopWindowsOn()) && canSplit()) {
-            this.coopLightsOff();
-            this.coopSplitRender();
-            if (this._coopSplit) this._coopSplit.active = true;
-        } else {
-            this.coopSplitOff();
-            this.coopSharedLights();
-        }
+        this.coopSharedLights();
     };
 
     const _Spriteset_Map_destroy = Spriteset_Map.prototype.destroy;
     Spriteset_Map.prototype.destroy = function(options) {
-        // capas de baldosas de las otras vistas (las del mapa las destruye el propio mapa)
-        const tiles = this._tilemap && this._tilemap._coopTileCache;
-        if (tiles) {
-            tiles.views.forEach((v, i) => {
-                if (i === tiles.current) return;
-                if (v.lower.destroy) v.lower.destroy({ children: true });
-                if (v.upper.destroy) v.upper.destroy({ children: true });
-            });
-            this._tilemap._coopTileCache = null;
-        }
-        if (this._coopSplit) {
-            this._coopSplit.rts.forEach(rt => rt.destroy(true));
-            if (this._coopSplit.panel && this._coopSplit.panel.parent) {
-                this._coopSplit.panel.parent.removeChild(this._coopSplit.panel);
-            }
-            this._coopSplit = null;
-        }
         for (const s of (this._coopLit || [])) {
             if (s._coopLight && s._coopLight.rt) {
                 s._coopLight.rt.destroy(true);
@@ -3274,18 +3271,8 @@
         _Spriteset_Map_destroy.call(this, options);
     };
 
-    // =========================================================================
-    // VENTANAS POR JUGADOR (F9)
-    // P2..P4 tienen cada uno su propia ventana con su vista (y los dialogos, menus, combate...);
-    // la ventana principal muestra la de P1.
-    // Sirve para mandar cada ventana a un monitor distinto, p.ej. para jugar en remoto con
-    // un programa de streaming por monitor. La ventana principal debe quedar abierta (no
-    // minimizada): es la que hace funcionar el juego.
-    // =========================================================================
-
     // ---- MEDIDOR DE RENDIMIENTO (F10) ------------------------------------------
     // Cuanto tarda cada parte por cuadro (media de ~1 s), para saber que hay que aligerar.
-    // Los tiempos son de CPU; la copia a las ventanas incluye la espera a la tarjeta grafica.
     const KEY_PERF = 121; // F10
     const perf = { on: false, sum: {}, renders: 0, start: 0, sprite: null, lines: '' };
 
@@ -3302,10 +3289,7 @@
         const frames = Math.max(1, perf.renders);
         const ms = key => ((perf.sum[key] || 0) / frames).toFixed(1);
         const fps = perf.start ? Math.round(frames * 1000 / (t - perf.start)) : 0;
-        perf.lines = 'FPS ' + fps + '   frame CPU ' + ms('update') + ' ms   views ' + ms('views') +
-            ' (light ' + ms('light') + ', draw ' + ms('viewDraw') + ', tiles ' + ms('tiles') + ')   windows: draw ' + ms('winDraw') +
-            ' copy ' + ms('winCopy') + '   main ' + ms('main') + '   [' + extraPlayers().length + ' extra, ' +
-            Object.keys(coopWindows.list).length + ' win]' + (perf.netStatus ? '   ' + perf.netStatus() : '');
+        perf.lines = 'FPS ' + fps + '   frame CPU ' + ms('update') + ' ms   main ' + ms('main') + (perf.netStatus ? '   ' + perf.netStatus() : '');
         perf.sum = {};
         perf.renders = 0;
         perf.start = t;
@@ -3348,146 +3332,6 @@
         perfAdd('update', t0);
     };
 
-    const KEY_WINDOWS = 120; // F9
-    const coopWindows = {
-        on: false,
-        list: {},          // jugador -> { win, canvas, ctx }
-        closedByUser: {}   // jugador -> true: cerro su ventana a mano, no se vuelve a abrir sola
-    };
-
-    function nwAvailable() {
-        return typeof nw !== 'undefined' && nw.Window && typeof nw.Window.open === 'function';
-    }
-
-    function coopWindowsOn() {
-        return coopWindows.on;
-    }
-
-    function coopWindowNavigators() {
-        const out = [];
-        for (const n of Object.keys(coopWindows.list)) {
-            const w = coopWindows.list[n];
-            if (w.win && w.win.window && w.win.window.navigator) out.push(w.win.window.navigator);
-        }
-        return out;
-    }
-
-    // Las teclas pulsadas en una ventana de jugador se reenvian al juego
-    function forwardKey(type, e) {
-        const ev = new KeyboardEvent(type, {
-            key: e.key, code: e.code, location: e.location, repeat: e.repeat, bubbles: true, cancelable: true,
-            ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey, metaKey: e.metaKey
-        });
-        Object.defineProperty(ev, 'keyCode', { get: () => e.keyCode });
-        Object.defineProperty(ev, 'which', { get: () => e.keyCode });
-        document.dispatchEvent(ev);
-        e.preventDefault();
-    }
-
-    function openCoopWindow(n) {
-        if (coopWindows.list[n]) return;
-        const entry = coopWindows.list[n] = { win: null, canvas: null, ctx: null };
-        const url = new URL('coop_view.html', window.location.href).href;
-        nw.Window.open(url, { title: 'Termina - Player ' + n, width: 816, height: 624, focus: false }, win => {
-            entry.win = win;
-            const setup = () => {
-                const doc = win.window.document;
-                win.window.document.title = 'Termina - Player ' + n;
-                entry.canvas = doc.getElementById('view');
-                entry.ctx = entry.canvas ? entry.canvas.getContext('2d') : null;
-                doc.addEventListener('keydown', e => forwardKey('keydown', e));
-                doc.addEventListener('keyup', e => forwardKey('keyup', e));
-                doc.addEventListener('dblclick', () => win.toggleFullscreen());
-            };
-            if (win.window && win.window.document && win.window.document.readyState === 'complete') setup();
-            else win.on('loaded', setup);
-            win.on('closed', () => {
-                if (coopWindows.list[n] === entry) {
-                    delete coopWindows.list[n];
-                    if (coopWindows.on) coopWindows.closedByUser[n] = true;
-                }
-            });
-        });
-    }
-
-    function closeCoopWindow(n) {
-        const entry = coopWindows.list[n];
-        if (!entry) return;
-        delete coopWindows.list[n];
-        if (entry.win) entry.win.close(true);
-    }
-
-    function closeAllCoopWindows() {
-        Object.keys(coopWindows.list).forEach(n => closeCoopWindow(Number(n)));
-    }
-
-    // Una ventana por cada jugador P2..P4; la ventana principal pasa a mostrar solo a P1
-    function syncCoopWindows() {
-        if (!coopWindows.on) return;
-        const wanted = {};
-        extraPlayers().forEach(p => { wanted[p.coopIndex()] = true; });
-        for (const n of Object.keys(coopWindows.list)) {
-            if (!wanted[n]) closeCoopWindow(Number(n));
-        }
-        for (const n of Object.keys(wanted)) {
-            if (!coopWindows.list[n] && !coopWindows.closedByUser[n]) openCoopWindow(Number(n));
-        }
-    }
-
-    function toggleCoopWindows() {
-        if (!nwAvailable()) {
-            CoopUI.banner('Player windows need the game app', '(not available in a browser)', '#ffaa44', 140);
-            return;
-        }
-        coopWindows.on = !coopWindows.on;
-        coopWindows.closedByUser = {};
-        if (coopWindows.on) {
-            syncCoopWindows();
-            CoopUI.banner('Player windows: ON', 'This window = P1. Drag the others to their monitors, double click = fullscreen', '#bbbbbb', 240);
-        } else {
-            closeAllCoopWindows();
-            CoopUI.banner('Player windows: OFF', 'F9 to open them again', '#bbbbbb', 120);
-        }
-    }
-
-    window.addEventListener('keydown', e => {
-        if (e.keyCode === KEY_WINDOWS && !e.repeat) toggleCoopWindows();
-    });
-    // al recargar (F5) o cerrar el juego no deben quedar ventanas sueltas
-    window.addEventListener('beforeunload', closeAllCoopWindows);
-
-    // Las ventanas se actualizan por turnos: el juego va a 60 y cada ventana un cuadro si y otro no;
-    // cada jugador va desfasado para que no se dibujen todas las ventanas en el mismo cuadro
-    function coopWindowDue(n) {
-        const rate = WINDOW_FPS / 60;
-        const f = Graphics.frameCount + n * 7;
-        return Math.floor(f * rate) !== Math.floor((f - 1) * rate);
-    }
-
-    // Se copia al tamano del juego; la ventana lo escala con CSS (lo hace la tarjeta grafica)
-    function drawToCoopWindow(n, source) {
-        const entry = coopWindows.list[n];
-        if (!entry || !entry.ctx) return;
-        const t0 = perfNow();
-        const canvas = entry.canvas;
-        if (canvas.width !== source.width || canvas.height !== source.height) {
-            canvas.width = source.width;
-            canvas.height = source.height;
-        }
-        entry.ctx.drawImage(source, 0, 0);
-        perfAdd('winCopy', t0);
-    }
-
-    function activeSplitForWindows() {
-        const scene = SceneManager._scene;
-        if (!(scene instanceof Scene_Map) || !scene._spriteset) return null;
-        const st = scene._spriteset._coopSplit;
-        return (st && st.active && st.windowMode) ? st : null;
-    }
-
-    // Con ventanas: antes del dibujo normal, la escena se dibuja una vez por cada ventana a la que
-    // le toca, con solo la vista de ese jugador a pantalla completa (encima van igual los dialogos,
-    // carteles, etc.) y se copia. Despues el dibujo normal muestra la vista de P1, no la cuadricula.
     const _Graphics_render = Graphics.render;
     Graphics.render = function(stage) {
         if (perf.on && this._skipCount <= 0) {
@@ -3495,58 +3339,9 @@
             if (performance.now() - perf.start > 1000) perfReport();
             perfDraw();
         }
-        const ids = Object.keys(coopWindows.list).map(Number);
-        if (ids.length === 0 || !stage || this._skipCount > 0) {
-            const tMain = perfNow();
-            _Graphics_render.call(this, stage);
-            perfAdd('main', tMain);
-            return;
-        }
-        const due = ids.filter(coopWindowDue);
-        const st = activeSplitForWindows();
-        if (!st) {
-            // fuera del mapa (combate, menus...): todos ven la pantalla normal
-            const tMain = perfNow();
-            _Graphics_render.call(this, stage);
-            perfAdd('main', tMain);
-            if (this._rendered) due.forEach(n => drawToCoopWindow(n, this._canvas));
-            return;
-        }
-        const saved = st.sprites.map(s => [s.visible, s.x, s.y, s.scale.x, s.scale.y]);
-        const dividerVisible = st.divider.visible;
-        const panelVisible = st.panel ? st.panel.visible : false;
-        const showOnly = i => {
-            st.sprites.forEach((s, j) => { s.visible = j === i; });
-            st.sprites[i].position.set(0, 0);
-            st.sprites[i].scale.set(1, 1);
-        };
-        st.divider.visible = false;
-        if (st.panel) st.panel.visible = false;
-        try {
-            const order = allPlayers();
-            for (const n of due) {
-                const i = order.indexOf(coopPlayer(n));
-                if (i < 1 || !st.sprites[i] || !st.sprites[i].parent) continue;
-                showOnly(i);
-                const tDraw = perfNow();
-                this._renderer.render(stage);
-                if (this._renderer.gl && this._renderer.gl.flush) this._renderer.gl.flush();
-                perfAdd('winDraw', tDraw);
-                drawToCoopWindow(n, this._canvas);
-            }
-            showOnly(0);
-            const tMain = perfNow();
-            _Graphics_render.call(this, stage);
-            perfAdd('main', tMain);
-        } finally {
-            st.sprites.forEach((s, j) => {
-                s.visible = saved[j][0];
-                s.position.set(saved[j][1], saved[j][2]);
-                s.scale.set(saved[j][3], saved[j][4]);
-            });
-            st.divider.visible = dividerVisible;
-            if (st.panel) st.panel.visible = panelVisible;
-        }
+        const tMain = perfNow();
+        _Graphics_render.call(this, stage);
+        perfAdd('main', tMain);
     };
 
     // =========================================================================
@@ -3583,13 +3378,11 @@
 
         for (let n = 2; n <= MAX_PLAYERS; n++) {
             const keys = playerInput[n];
-            if (keys.join && !coopPlayer(n) && isMapIdle()) {
+            if (keys.join && window.CoopNet && window.CoopNet.active && window.CoopNet.players.indexOf(n) >= 0 && !coopPlayer(n) && isMapIdle()) {
                 keys.join = false;
                 this.coopBeginJoin(n);
             }
         }
-        if (GAMEPADS) updatePadBindings();
-        syncCoopWindows();
         if (coopOn() && !CoopState.selecting) this.coopUpdatePlayerMenus();
 
         if (coopOn() && !CoopState.selecting) {
@@ -3597,7 +3390,6 @@
             extraPlayers().forEach(p => p.update());
         }
         if (!CoopState.selecting) this.coopUpdateParked();
-        updateAutoCamera();
     };
 
     // Cada jugador conserva su personaje aunque el juego reordene el grupo (Termina lo reordena
@@ -3727,8 +3519,7 @@
         }
     };
 
-    // keepPads = el jugador queda en espera (ver coopFollowPartySlots) y conserva su mando
-    Scene_Map.prototype.coopRemovePlayer = function(n, keepPads) {
+    Scene_Map.prototype.coopRemovePlayer = function(n) {
         if (n < 2) return; // (P1 es el protagonista: no se quita)
         const p = coopPlayer(n);
         if (!p) return;
@@ -3744,16 +3535,10 @@
                 }
             }
         }
-        if (isPlayerCamera(cameraMode) && cameraPlayerIndex(cameraMode) === n) cameraMode = CAM_AUTO;
+        if (isPlayerCamera(cameraMode) && cameraPlayerIndex(cameraMode) === n) cameraMode = CAM_SHARED;
         Object.assign(playerInput[n], newPlayerKeys());
         delete CoopState.away[n];
         delete CoopState.awayTo[n];
-        if (keepPads) {
-            padsOf(n).forEach(index => releasePad(Input, index));
-        } else {
-            padsOf(n).forEach(unbindPad);
-            delete padWanted[n];
-        }
         CoopState.lastOwner = 0;
         Input.clear();
         saveCoopSession();
@@ -3765,6 +3550,7 @@
     };
 
     Scene_Map.prototype.coopBeginJoin = function(n) {
+        if (!window.CoopNet || !window.CoopNet.active || window.CoopNet.players.indexOf(n) < 0) return;
         delete CoopState.parked[n];
         if (n === 2 && coopMode() === 'clone') {
             this.spawnPlayer(2, 0);
@@ -3877,7 +3663,6 @@
         CoopState.restore = null;
         const ids = saved.players || [];
         const mine = saved.actors || {};
-        const pads = connectedPads();
         const joined = [];
         for (let n = 2; n <= MAX_PLAYERS; n++) {
             if (ids.indexOf(n) < 0) continue;
@@ -3893,24 +3678,16 @@
             this.spawnPlayer(n, id, true);
             if (!coopPlayer(n)) continue;
             joined.push(n);
-            const index = saved.pads ? saved.pads[n] : undefined;
-            if (GAMEPADS && index !== undefined) {
-                const pad = findPad(pads, index);
-                if (pad && pad.connected && !padOwner[index]) bindPad(index, n);
-                else padWanted[n] = true;
-            }
         }
         if (joined.length === 0) return;
-        const waiting = joined.some(n => padWanted[n]);
         CoopUI.banner('Co-op restored: ' + joined.map(n => 'P' + n).join(', '),
-            waiting ? 'Press Start on your gamepad to take it back' : 'Press G to change camera', COLOR_P2, 200);
+            'Press G to change camera', COLOR_P2, 200);
     };
 
     const _Scene_Map_onMapLoaded = Scene_Map.prototype.onMapLoaded;
 
     Scene_Map.prototype.onMapLoaded = function() {
         _Scene_Map_onMapLoaded.call(this);
-        resetAutoCamera(); // tras un traslado todos aparecen juntos
 
         for (const p of extraPlayers()) {
             p.locate($gamePlayer.x, $gamePlayer.y);
@@ -3929,11 +3706,6 @@
         for (let n = 2; n <= MAX_PLAYERS; n++) {
             setCoopPlayer(n, null);
             Object.assign(playerInput[n], newPlayerKeys());
-            delete padWanted[n];
-        }
-        for (const key of Object.keys(padOwner)) {
-            releasePad(Input, Number(key));
-            delete padOwner[key];
         }
         CoopState.selecting = 0;
         CoopState.lastOwner = 0;
@@ -3956,10 +3728,6 @@
     DataManager.extractSaveContents = function(contents) {
         resetCoop();
         _DataManager_extractSaveContents.call(this, contents);
-        const saved = $gameSystem && $gameSystem._coopSession;
-        if (AUTO_REJOIN && LOCAL_COOP && saved && saved.players && saved.players.length > 0) {
-            CoopState.restore = { players: saved.players.slice(), pads: Object.assign({}, saved.pads), actors: Object.assign({}, saved.actors) };
-        }
     };
 
     // =========================================================================
@@ -4350,7 +4118,7 @@
             }
             $gamePlayer.followers().synchronize($gamePlayer.x, $gamePlayer.y, $gamePlayer.direction());
             CoopUI.banner('P1 took ' + (actor ? actor.name() : 'the character') + ' from Player ' + n,
-                'Player ' + n + ' can join again with ' + JOIN_KEY_NAME[n], colorOf(n), 220);
+                'P' + n, colorOf(n), 220);
         }
     };
 
@@ -4364,22 +4132,7 @@
     // =========================================================================
 
     const SETTINGS_ROWS = [
-        { key: 'localCoop', name: 'Local co-op', values: [true, false], labels: ['On', 'Off'],
-            help: 'Off: arrows, Enter, numpad and gamepads are normal keys for P1 (nobody joins). The network game still works.' },
-        { key: 'camera', name: 'Camera', values: ['auto', 'shared', 'split'], labels: ['Auto', 'Shared', 'Split screen'],
-            help: 'Auto: shared while everyone is close, split screen when someone walks away. G changes it while playing.' },
-        { key: 'splitZoom', name: 'Split screen view', values: ['far', 'medium', 'near'], labels: ['Far (full view)', 'Medium', 'Close'],
-            help: 'How far each split view is zoomed out. - and = change it while playing.' },
-        { key: 'splitDirection', name: 'Split with 2 players', values: ['vertical', 'horizontal'], labels: ['Side by side', 'Stacked'],
-            help: 'With 2 players: one view on each side, or one above the other.' },
-        { key: 'split3Layout', name: 'Split with 3 players', values: ['triangle', 'grid', 'big'], labels: ['2 + 1', '2x2 + party panel', 'P1 half screen'],
-            help: '2 + 1: three equal views. 2x2: the fourth corner shows the party HP/MP.' },
-        { key: 'gamepads', name: 'Gamepads for P2-P4', values: [true, false], labels: ['On (Start joins)', 'Off (P1 only)'],
-            help: 'On: Start on a free gamepad joins the next player. Off: gamepads always control P1.' },
-        { key: 'p3Keys', name: 'P3 keyboard', values: ['all', 'numpad', 'ijkl'], labels: ['Numpad + IJKL', 'Numpad', 'IJKL'],
-            help: 'Keys P3 can use on the keyboard.' },
-        { key: 'autoRejoin', name: 'Rejoin after loading', values: [true, false], labels: ['On', 'Off'],
-            help: 'On: players that were playing come back by themselves when a save is loaded.' },
+        { key: 'camera', name: 'Camera', values: ['shared', 'p1'], labels: ['Shared', 'P1'], help: 'Press G to change camera' },
         { key: 'deathRule', name: 'When P2-P4 die', values: ['goOn', 'gameover'], labels: ['The party goes on', 'Game over'],
             help: 'The party goes on: only the death of P1 ends the game; the others wait for their character (or play a free one).' },
         { key: 'keepCharacters', name: "Keep players' characters", values: [true, false], labels: ['On', 'Off (story decides)'],
@@ -4392,25 +4145,16 @@
             help: 'Needs Cheats On. Arms, legs and head are never cut off.' },
         { key: 'cheatOneShot', name: '  Cheat: one-hit kills', values: [false, true], labels: ['Off', 'On'],
             help: 'Needs Cheats On. Any damage the party deals kills the enemy (or the enemy part) at once.' },
-        { key: 'language', name: 'Language', values: ['en', 'ru'], labels: ['English', 'Русский'],
-            help: "Language of the co-op mod (its menus, messages and scenes) - and of the whole game, if the Russian translation is installed (after a restart). Online: the host's." },
+        { key: 'uiLanguage', name: 'Language', values: uiCodes, labels: uiCodes.map(k => uiNames[k]),
+            help: 'Co-op menus only. Untranslated text uses English.' },
+        { key: 'gameLanguage', name: 'Game language', values: gameCodes, labels: gameCodes.map(k => gameName(k) + (builtins[k] === 'mt' ? ' (MT)' : needsDownload(k) ? ' ↓' : needsImport(k) ? ' [Import]' : '')),
+            help: '← → Choose. OK to apply. MT = machine translation. Save and restart.' },
         { key: 'updateCheck', name: 'Check for updates', values: [true, false], labels: ['On', 'Off'],
             help: 'Once when the game starts: tells you if a newer version of the co-op mod is on GitHub.' }
     ];
 
-    function cameraSettingName() {
-        return ['shared', 'split'].indexOf(String(params.DefaultCameraMode)) >= 0 ? String(params.DefaultCameraMode) : 'auto';
-    }
-
     const coopSettings = {
-        camera: cameraSettingName(),
-        splitZoom: ['medium', 'near'].indexOf(String(params.SplitZoom)) >= 0 ? String(params.SplitZoom) : 'far',
-        splitDirection: SPLIT_VERTICAL ? 'vertical' : 'horizontal',
-        split3Layout: SPLIT3_LAYOUT,
-        localCoop: true,
-        gamepads: GAMEPADS,
-        p3Keys: P3_KEY_SET,
-        autoRejoin: AUTO_REJOIN,
+        camera: params.DefaultCameraMode === 'p1' ? 'p1' : 'shared',
         keepCharacters: true,
         deathRule: 'goOn',
         cheats: true,
@@ -4418,7 +4162,9 @@
         cheatLimbs: false,
         cheatOneShot: false,
         updateCheck: true,
-        language: 'en'
+        uiLanguage: uiCodes.indexOf(window.$coopGameLang) >= 0 ? window.$coopGameLang : 'en',
+        gameLanguage: window.$coopGameLang || 'en',
+        language: window.$coopGameLang === 'ru' ? 'ru' : 'en'
     };
 
     // ajustes que cambian el juego: en la partida en red son los del anfitrion en todos los PC
@@ -4426,37 +4172,10 @@
 
     function applyCoopSettings(changedKey) {
         const st = coopSettings;
-        SPLIT_VERTICAL = st.splitDirection !== 'horizontal';
-        SPLIT3_LAYOUT = st.split3Layout;
-        AUTO_REJOIN = !!st.autoRejoin;
-        const wasLocal = LOCAL_COOP;
-        LOCAL_COOP = st.localCoop !== false;
-        if (wasLocal && !LOCAL_COOP) dropLocalPlayers();
-        const pads = !!st.gamepads && LOCAL_COOP;
-        if (GAMEPADS !== pads || P3_KEY_SET !== st.p3Keys || wasLocal !== LOCAL_COOP) {
-            GAMEPADS = pads;
-            P3_KEY_SET = st.p3Keys;
-            if (!GAMEPADS) Object.keys(padOwner).forEach(index => unbindPad(Number(index)));
-            rebuildKeyTables();
-            Input.clear();
-        }
-        if (!changedKey || changedKey === 'splitZoom') splitZoomStep = SPLIT_ZOOM_STEP[st.splitZoom] || 0;
         if (!changedKey || changedKey === 'camera') {
             if (!changedKey && isPlayerCamera(cameraMode)) return;
             cameraMode = CAM_BY_NAME[st.camera];
-            resetAutoCamera();
         }
-    }
-
-    // al apagar el co-op local se van P2-P4 (no en la partida en red: esos juegan desde su PC)
-    function dropLocalPlayers() {
-        if (window.CoopNet && window.CoopNet.active) return;
-        for (let n = MAX_PLAYERS; n >= 2; n--) {
-            if (!coopPlayer(n)) continue;
-            const map = SceneManager._scene instanceof Scene_Map ? SceneManager._scene : { _spriteset: null };
-            Scene_Map.prototype.coopRemovePlayer.call(map, n);
-        }
-        CoopState.restore = null;
     }
 
     const _ConfigManager_makeData = ConfigManager.makeData;
@@ -4475,8 +4194,10 @@
                 if (row.values.indexOf(saved[row.key]) >= 0) coopSettings[row.key] = saved[row.key];
             }
         }
-        // (con la traduccion del juego: el idioma del mod es el del juego que se cargo)
-        if (window.$coopHasRu) coopSettings.language = window.$coopGameLang;
+        if (saved && !saved.uiLanguage && saved.language === 'ru') coopSettings.uiLanguage = 'ru';
+        coopSettings.gameLanguage = window.$coopGameLang || 'en';
+        coopSettings.language = window.CoopNet && window.CoopNet.active && saved && saved.language
+            ? saved.language : coopSettings.uiLanguage === 'ru' ? 'ru' : 'en';
         applyCoopSettings();
     };
 
@@ -4485,23 +4206,17 @@
     // Cambiar "Language" la elige para la proxima vez: en el titulo el juego se reinicia ya; en la
     // partida, al reiniciarlo (que guarde antes).
     function setGameLanguage(value) {
-        if (!window.$coopHasRu) return;
+        if (gameCodes.indexOf(value) < 0 || gameCodes.length < 2 || needsDownload(value) || needsImport(value)) return false;
         try {
             const fs = require('fs'), path = require('path');
             fs.writeFileSync(path.join(path.dirname(process.mainModule.filename), 'coop_lang.txt'), value);
         } catch (e) {
-            return;
+            window.alert(e.message);
+            return false;
         }
-        if (value === window.$coopGameLang) return;
-        const atTitle = SceneManager._stack.some(s => s === Scene_Title) || SceneManager._scene instanceof Scene_Title;
-        const online = window.CoopNet && window.CoopNet.active;
-        if (atTitle && !online) {
-            ConfigManager.save();
-            CoopUI.banner(value === 'ru' ? 'Русский' : 'English', tr('The game restarts in this language...'), '#bbbbbb', 120);
-            setTimeout(() => location.reload(), 700);
-        } else {
-            CoopUI.banner(tr('Game language: ') + (value === 'ru' ? 'Русский' : 'English'), tr('After a restart of the game (save first)'), '#bbbbbb', 300);
-        }
+        if (value === window.$coopGameLang) return true;
+        CoopUI.banner(gameName(value), tr('After a restart of the game (save first)'), '#bbbbbb', 150);
+        return true;
     }
 
     // ---- NUEVA VERSION DEL MOD -------------------------------------------------------
@@ -4594,7 +4309,7 @@
         this.contents.fontSize = 18;
         this.changeTextColor('#cfcfcf');
         // (largo: en dos lineas, partido por palabras, en vez de apretarlo)
-        const words = tr(String(text || '')).split(' ');
+        const words = menuText(String(text || '')).split(' ');
         const lines = [''];
         words.forEach(wd => {
             const cur = lines[lines.length - 1];
@@ -4644,12 +4359,64 @@
         const i = Math.max(0, row.values.indexOf(coopSettings[row.key]));
         coopSettings[row.key] = row.values[(i + step + row.values.length) % row.values.length];
         applyCoopSettings(row.key);
-        if (row.key === 'language') setGameLanguage(coopSettings.language);
+        if (row.key === 'gameLanguage') this.updateHelp();
+        if (row.key === 'uiLanguage') {
+            if (!(window.CoopNet && window.CoopNet.active)) coopSettings.language = coopSettings.uiLanguage === 'ru' ? 'ru' : 'en';
+            this.refresh();
+            this.updateHelp();
+        }
         SoundManager.playCursor();
         this.redrawItem(this.index());
     };
 
     Window_CoopSettings.prototype.processOk = function() {
+        const row = SETTINGS_ROWS[this.index()];
+        if (row && row.key === 'gameLanguage') {
+            const code = coopSettings.gameLanguage;
+            if (downloading) return SoundManager.playBuzzer();
+            if (!needsDownload(code) && !needsImport(code)) return setGameLanguage(code);
+            if (window.CoopNet && window.CoopNet.active) return window.alert('Disconnect before downloading translations.');
+            const finish = (err,stats) => {
+                downloading = false;
+                if (err) return window.alert(gameName(code) + ': ' + err.message);
+                gamePacks[code] = true;
+                row.labels[row.values.indexOf(code)] = gameName(code);
+                this.refresh();
+                if (coopSettings.gameLanguage === code) setGameLanguage(code);
+                if (stats) window.alert(gameName(code) + ' — ' + stats.maps + ' maps, ' + stats.lines + ' lines. Skipped event pages: ' + stats.skipped + '. Save and restart.');
+            };
+            if (needsImport(code)) {
+                const url = sources[code];
+                if (url && window.confirm(gameName(code) + ' — Open the translation project?\n' + url + '\nOK: open page. Cancel: select an extracted translation.')) {
+                    try {
+                        const shell = window.nw && window.nw.Shell || require('nw.gui').Shell;
+                        shell.openExternal(url);
+                    } catch (e) { window.alert(url); }
+                    return;
+                }
+                if (!window.confirm('Select System.json in the extracted translation’s data folder. Use a separate folder, not the original game. Only matching text is imported.')) return;
+                const picker = document.createElement('input');
+                picker.type = 'file';
+                picker.accept = '.json';
+                picker.onchange = () => {
+                    const selected = picker.files[0];
+                    if (!selected) return;
+                    if (selected.name.toLowerCase() !== 'system.json') return window.alert('Select System.json');
+                    if (window.CoopNet && window.CoopNet.active) return;
+                    try { finish(null,window.$coopImport(code,selected.path || picker.value)); }
+                    catch(e) { finish(e); }
+                };
+                picker.click();
+                return;
+            }
+            if (!window.confirm(gameName(code) + ' — Download game text?\n' + downloads[code][0])) return;
+            downloading = true;
+            CoopUI.banner(gameName(code), 'Downloading…', '#bbbbbb', 180);
+            try {
+                window.$coopDownload(code,finish,(n,total)=>CoopUI.banner(gameName(code), n+' / '+total, '#bbbbbb', 180));
+            } catch (e) { finish(e); }
+            return;
+        }
         this.changeValue(1);
     };
 
@@ -4698,7 +4465,7 @@
     window.Scene_CoopSettings = Scene_CoopSettings;
 
     // Entrada en Opciones: con YEP_OptionsCore, una categoria "Co-op"; sin el, una linea mas
-    const COOP_OPTION_HELP = 'Camera, split screen, gamepads and keys of the local co-op.';
+    const COOP_OPTION_HELP = 'Online co-op settings and language.';
     if (typeof Yanfly !== 'undefined' && Yanfly.Param && Array.isArray(Yanfly.Param.OptionsCategories)) {
         const code = text => JSON.stringify(text);
         Yanfly.Param.OptionsCategories.push({
@@ -4707,7 +4474,7 @@
             OptionsList: [{
                 Name: 'Co-op settings...',
                 Symbol: 'coopSettings',
-                HelpDesc: code('Open the local co-op settings.'),
+                HelpDesc: code('Open co-op settings.'),
                 ShowHide: code('show = true;'),
                 Enable: code('enabled = true;'),
                 Ext: code('ext = 0;'),

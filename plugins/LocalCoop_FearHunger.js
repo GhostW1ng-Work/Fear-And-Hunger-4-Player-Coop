@@ -19,8 +19,7 @@
  * --------
  * 1) LUZ / VISION DE P2/P3: el circulo de vision de los exteriores (GALV_VisibilityRange)
  *    y la luz de TerraxLighting siguen solo al Jugador 1. Este plugin da la misma
- *    luz a P2 y P3 (en camara compartida se unen; en pantalla dividida cada
- *    vista usa la suya).
+ *    luz a P2 y P3.
  *
  * 2) DISPARO DE P2: el disparo en el mapa NO es un plugin: cada mapa
  *    tiene un evento paralelo "arrow_check" que, al mantener Shift con un arma
@@ -385,7 +384,6 @@
 
     // GALV_VisibilityRange: el circulo de vision de Termina (una imagen oscura con un hueco)
     // que sigue al jugador. El plugin base une los huecos de todos los jugadores (camara compartida)
-    // o lo recoloca para cada vista (pantalla dividida).
     coop.registerHook({
         lightSources(spriteset) {
             const v = spriteset._galvVisRange;
@@ -415,7 +413,6 @@
         Bitmap.prototype[name] = function(x1, y1) {
             orig.apply(this, arguments);
             if (duplicating || !coop.isOn() || !$gameMap) return;
-            if (coop.mode() === 1) return; // en pantalla dividida cada vista dibuja su propia luz
             if (SceneManager._scene && !(SceneManager._scene instanceof Scene_Map)) return;
             if (!playerLightMatches(x1, y1)) return;
 
@@ -439,43 +436,6 @@
     }
 
     const hasTerrax = wrapGradient('radialgradientFillRect') && wrapGradient('radialgradientFillRect2', 6);
-
-    // Pantalla dividida: el mapa de luz se recalcula para cada vista, con el jugador de esa vista
-    let splitSwap = null;
-
-    function patchLightmask(lm) {
-        const proto = Object.getPrototypeOf(lm);
-        if (proto._coopPatched) return;
-        proto._coopPatched = true;
-        const orig = proto.update;
-        proto.update = function() {
-            // en pantalla dividida solo se actualiza durante cada vista (ver splitPass)
-            if (coop.mode() === 1 && coop.isOn() && !this._coopForce) return;
-            orig.call(this);
-        };
-    }
-
-    coop.registerHook({
-        splitPass(spriteset, index, player) {
-            const lm = spriteset._lightmask;
-            if (!hasTerrax || !lm || typeof lm.update !== 'function') return;
-            patchLightmask(lm);
-            if (index >= 1) splitSwap = swapPlayers(player);
-            lm._coopForce = true;
-            try {
-                lm.update();
-            } finally {
-                lm._coopForce = false;
-            }
-        },
-        splitPassEnd() {
-            if (splitSwap) {
-                restorePlayers(splitSwap);
-                splitSwap = null;
-            }
-        }
-    });
-
 
     // =========================================================================
     // RESURRECCION CON UN CAMARADA DE ALMA (Soul stone / Lesser soul)
@@ -4483,7 +4443,7 @@
     // la misma lista de la escena en ingles (www/data): el juego traducido tiene las mismas ordenes en
     // el mismo sitio, solo cambian los textos - los sitios se buscan en la inglesa
     function topEnglishTwin(orig) {
-        if (window.$coopGameLang !== 'ru') return orig;
+        if (!window.$coopGameLang || window.$coopGameLang === 'en') return orig;
         const m = readDataSync('Map146.json');
         const ev = m && m.events && m.events[TOP.eventId];
         const twin = ev && ev.pages.map(p => p.list).find(l => l.length === orig.length && l.every((c, i) => c.code === orig[i].code));
@@ -4739,8 +4699,8 @@
         try {
             const fs = require('fs'), path = require('path');
             const www = path.dirname(process.mainModule.filename);
-            const ru = path.join(www, window.$coopRuDir || 'lang/ru', 'data', file);
-            const src = current && window.$coopGameLang === 'ru' && fs.existsSync(ru) ? ru : path.join(www, 'data', file);
+            const ru = path.join(www, window.$coopLangDir || window.$coopRuDir || 'lang/ru', 'data', file);
+            const src = current && window.$coopGameLang && window.$coopGameLang !== 'en' && fs.existsSync(ru) ? ru : path.join(www, 'data', file);
             return JSON.parse(fs.readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));
         } catch (e) {
             try {

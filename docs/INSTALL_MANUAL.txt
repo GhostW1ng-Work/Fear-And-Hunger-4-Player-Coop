@@ -1,67 +1,45 @@
-Fear & Hunger Co-op (Termina and Fear & Hunger 1) - install
-=============================================================
-(Русская инструкция - ниже.)
+Fear & Hunger Online Co-op | Termina and Fear & Hunger 1
 
-INSTALL: unpack the archive into the game folder (where Game.exe is) and agree to
-replace the files. That's all - start the game.
+Explore Prehevil or descend into the dungeons with 2–4 players online. Each player controls a character, talks to NPCs, opens a personal menu and takes their own turns in combat. While a friend reads a book or searches a chest, you can keep exploring.
 
-  The archive has a "www" folder: it goes on top of the game's "www" folder.
-  Steam: right click the game > Manage > Browse local files.
+Local co-op and split screen have been removed in v1.9.14. Each player needs a separate PC and a copy of the same game. Play over LAN or the internet. Online play is experimental.
 
-PLAY: on the map press X (or Start on a gamepad) - player 2 joins; U / Numpad 0 or
-Start on another gamepad - the next one. The rest is in README.md; online play:
-docs\NETPLAY.md.
+What you can do together
 
-RUSSIAN: the archive has the Russian translations of both games (www\lang: Termina by
-savannstm, Fear & Hunger 1 by khoohatt) - the game uses its own one.
-Options > Co-op settings > Language: Русский - the game restarts in Russian.
-English again: the same setting. On a Russian PC the game starts in Russian at first.
+- Join a game in progress. Take control of a free party member or bring the protagonist from your own save, with their level, skills and equipped gear. The host needs a free party slot for a new character.
+- Fight together or split up. Join a friend’s fight by walking up to it, or take on different enemies at the same time. Separate battles are experimental.
+- Manage your own light and stamina. Each player carries a torch and has a separate stamina reserve.
+- Bring friends back. Use a soul stone at a fallen player’s body. Dead players can spectate battles. The host can allow another player to take over when the protagonist dies.
+- Challenge another player in Termina. Enable PvP for body-part targeting, severed limbs and lethal fights. Defeat the protagonist in a lethal duel to take their place.
+- Set the rules. The host chooses death, revival, PvP and cheat settings. Each player can change their own camera with G.
 
-UPDATE: unpack the new version the same way, replacing the files.
-
-REMOVE: delete these files from www\js\plugins: LookOutsideOnline.js,
-LocalCoop_FearHunger.js, LocalCoop_Net.js (the game starts as usual without them).
-The Russian translation: delete the folder www\lang.
-To put back the game's own www\js\main.js too: Steam > the game > Properties >
-Installed files > Verify integrity of game files.
-
-How it works: the mod's www\js\main.js is the game's own one plus a few lines that add
-the co-op plugins after the game's plugins. The game's plugins.js is not changed.
-
-The same mod with an automatic installer is in the GitHub releases:
-https://github.com/GhostW1ng-Work/Fear-And-Hunger-4-Player-Coop/releases
+How to start
 
 
-Кооператив для Fear & Hunger (Termina и Fear & Hunger 1) - установка
-=====================================================================
+1. Back up your saves and www/js/main.js. If you use another mod that replaces main.js, check compatibility before installing.
+2. Extract the ZIP beside Game.exe. Merge the www folders and replace matching files. Install the same build on every PC.
+3. Choose Host online on the title screen and load a save. Friends choose Join online, select the host or enter their address, then press I'm ready.
+4. Use Options > Co-op > Network game to change connection settings. Leave Input delay on Auto for adaptive timing. F10 shows network statistics. See docs/NETPLAY.md for LAN, VPN and connection help.
 
-УСТАНОВКА: распакуйте архив в папку игры (где лежит Game.exe) и согласитесь заменить
-файлы. Всё - запускайте игру.
+Use the same game version, active plugins, game language and translation files on every PC. Play with people you trust. The host shares game state with guests. Quick save uses slot 99 and can overwrite an existing save there.
 
-  В архиве папка "www": она ложится поверх папки "www" игры.
-  Steam: правой кнопкой по игре > Управление > Просмотреть локальные файлы.
+Languages
 
-ИГРА: на карте нажмите X (или Start на геймпаде) - войдёт второй игрок; U / Numpad 0
-или Start на другом геймпаде - следующий. Остальное - в README.ru.md; игра по сети -
-docs\NETPLAY.ru.md.
+English and Russian are the original co-op interface languages. This release adds 40 menu labels in each of 22 more languages.
 
-РУССКИЙ ЯЗЫК: в архиве - русские переводы обеих игр (www\lang: Termina от savannstm,
-Fear & Hunger 1 от khoohatt), игра берёт свой.
-На русской Windows игра сразу запускается на русском. Сменить язык:
-  по-русски:    Опции > Кооп > Настройки кооператива... > Язык
-  по-английски: Options > Co-op > Co-op settings... > Language
-(игра перезапустится).
+- Spanish, Brazilian Portuguese, French, German, Italian, Ukrainian, Polish and Turkish
+- Simplified Chinese, Traditional Chinese, Japanese, Korean, Thai, Indonesian, Vietnamese and Arabic
+- Czech, Hungarian, Dutch, Romanian, Swedish and Finnish
 
-ОБНОВЛЕНИЕ: распакуйте новую версию так же, с заменой файлов.
+Choose Language in Co-op settings for your own menus. Some help text, dialogue and messages still appear in English. Font support varies by system.
 
-УДАЛЕНИЕ: удалите из www\js\plugins файлы LookOutsideOnline.js,
-LocalCoop_FearHunger.js, LocalCoop_Net.js (без них игра запускается как обычно).
-Русский перевод: удалите папку www\lang.
-Чтобы вернуть и родной www\js\main.js игры: Steam > игра > Свойства >
-Установленные файлы > Проверить целостность файлов игры.
+Game language covers game dialogue, maps, common events and item text. Add a language by placing its data folder in www/translations, for example www/translations/it-termina/data. See docs/ADD_LANGUAGE.md and docs/ADD_LANGUAGE.ru.md in the archive. Both games use your original English files and include Russian (savannstm for Termina and khoohatt for FH1). Termina includes Brazilian Portuguese game text from JPpraVC and team. For Spanish, French, Thai or Indonesian, place the unchanged original Nexus archive beside Game.exe before launching. Keep its original filename. Select the language in Game language, press OK and restart. The mod checks and imports Spanish Es-ES Fix 1.5.0 (Tsu and Vishra), French v1.5 (Venezzio), Thai 3.2.2 (Alexmercureal) and Bahasa Indonesia Mod 287 (furutaxxx) on Windows using tar.exe. These archives are distributed by their authors. Without them, Spanish and French use the built-in machine translations (MT). German uses MT only. Some graphics and plugin text remain in English. Termina offers Japanese (Golbeza-T) and Korean (222dragon). FH1 offers Spanish (DEAN and Nahu995), Brazilian Portuguese (vitornsc7), Japanese (yktwhowaswho), Arabic (whoismelv1) and Catalan (ksois). Select with Left/Right, press OK and confirm downloads marked ↓. Save and restart. Everyone needs the same game language and files. Options marked [Import] require a separate translation. Extract it outside the game and select its data/System.json. If prompted, OK opens the project page and Cancel proceeds to file selection. Only matched text is imported. Graphics, plugin text and some lines can stay in English. Font support varies.
 
-Как это работает: www\js\main.js мода - это родной файл игры плюс несколько строк,
-которые подключают плагины кооператива после плагинов игры. plugins.js игры не меняется.
+Updating and removing the mod
 
-Тот же мод с автоматическим установщиком - в релизах на GitHub:
-https://github.com/GhostW1ng-Work/Fear-And-Hunger-4-Player-Coop/releases
+Update by extracting the new archive over the old one on every PC. The old coop_view.html is unused. You can remove it from www if you installed an earlier version.
+
+Uninstall by restoring your backed-up www/js/main.js and removing the four mod files from www/js/plugins. Their names are LookOutsideOnline.js, LocalCoop_FearHunger.js, LocalCoop_Net.js and LocalCoop_QuickSave.js. If you used the GitHub installer, follow its uninstall instructions instead.
+
+
+Инструкция на русском в README.ru.md. Переводы и авторы в LANGUAGES.md.

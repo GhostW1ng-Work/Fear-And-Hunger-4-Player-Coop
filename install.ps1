@@ -1,12 +1,12 @@
 ﻿<#
-  Instalador de Local Co-op para RPG Maker MV/MZ.
+  Fear & Hunger Online Co-op for Windows.
   Uso:  .\install.ps1 -GamePath "D:\Juegos\Fear & Hunger 2"
         .\install.ps1            (sin -GamePath: si esta dentro de la carpeta del juego, ese juego; si no,
                                   busca los juegos en Steam, GOG y carpetas comunes y pregunta)
   Copia los plugins, registra los plugins en js\plugins.js (con copia de seguridad) y listo.
   El guardado rapido (F6 / F7) se instala siempre; -NoQuickSave no lo instala.
   El juego en red (experimental) se instala siempre: sin usarlo no hace nada, se abre en
-   Opciones > Co-op > Network game... -NoNet no lo instala (y lo quita si estaba).
+   Options > Co-op > Network game.
   -Net host | -Net join -NetHost 192.168.1.20  deja elegidos el modo y la IP en ese menu
    (www\coop_net.json; puerto: -NetPort, por defecto 47810).
 #>
@@ -20,7 +20,6 @@ param(
     [switch]$NoQuickSave,
     # juego en red: valores por defecto del menu (host = este PC es P1, join = se conecta a -NetHost)
     [ValidateSet('', 'host', 'join', 'menu')][string]$Net = '',
-    [switch]$NoNet,
     [string]$NetHost = '127.0.0.1',
     [int]$NetPort = 47810
 )
@@ -179,13 +178,11 @@ if (-not $jsDir) { throw "No encuentro js\plugins.js en '$GamePath'. Apunta a la
 $pluginDir = Join-Path $jsDir 'plugins'
 $pluginsJs = Join-Path $jsDir 'plugins.js'
 $src = Join-Path $PSScriptRoot 'plugins'
-# pagina de las ventanas por jugador (F9) y configuracion de red: van junto a index.html
-$viewPage = Join-Path (Split-Path $jsDir -Parent) 'coop_view.html'
 $netConfig = Join-Path (Split-Path $jsDir -Parent) 'coop_net.json'
 
 # Version del mod y comprobaciones del juego (solo avisos: el mod puede funcionar igual)
 $modVersion = [regex]::Match([IO.File]::ReadAllText((Join-Path $src 'LookOutsideOnline.js')), "COOP_VERSION = '([^']+)'").Groups[1].Value
-Write-Host "Termina Local Co-op v$modVersion"
+Write-Host "Termina Online Co-op v$modVersion"
 # data/System.json versionId de las versiones con las que se probo el mod
 $testedVersionIds = @{ 'Fear & Hunger 2: Termina' = 41801202; 'Fear & Hunger' = 14145329 }
 $title = ''
@@ -217,13 +214,9 @@ if ($Profile -eq 'auto') {
 }
 $names = @('LookOutsideOnline')
 if ($Profile -eq 'fearhunger') { $names += 'LocalCoop_FearHunger' }
+$names += 'LocalCoop_Net'
 if (-not $NoQuickSave) { $names += 'LocalCoop_QuickSave' }
-if (-not $NoNet) { $names += 'LocalCoop_Net' }
 $text = [IO.File]::ReadAllText($pluginsJs)
-if ($NoNet -and -not $Uninstall) {
-    $text = [regex]::Replace($text, ',?\s*\{\s*"name"\s*:\s*"LocalCoop_Net".*?\}\s*(?=[,\]])', '', 'Singleline')
-    Remove-Item (Join-Path $pluginDir 'LocalCoop_Net.js') -ErrorAction SilentlyContinue
-}
 
 if ($Uninstall) {
     Copy-Item $pluginsJs "$pluginsJs.coop-uninstall.bak" -Force
@@ -231,13 +224,10 @@ if ($Uninstall) {
         $text = [regex]::Replace($text, ',?\s*\{\s*"name"\s*:\s*"' + $n + '".*?\}\s*(?=[,\]])', '', 'Singleline')
         Remove-Item (Join-Path $pluginDir "$n.js") -ErrorAction SilentlyContinue
     }
-    Remove-Item $viewPage -ErrorAction SilentlyContinue
-    Remove-Item $netConfig -ErrorAction SilentlyContinue
+    # Preserve network preferences and user-installed languages.
     # (el juego en ruso y main.js del mod: se vuelve al main.js del juego)
     $mainJs = Join-Path $jsDir 'main.js'
     if (Test-Path "$mainJs.coop.bak") { Copy-Item "$mainJs.coop.bak" $mainJs -Force; Remove-Item "$mainJs.coop.bak" }
-    Remove-Item (Join-Path (Split-Path $jsDir -Parent) 'lang') -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item (Join-Path (Split-Path $jsDir -Parent) 'coop_lang.txt') -ErrorAction SilentlyContinue
     [IO.File]::WriteAllText($pluginsJs, $text)
     Write-Host 'Desinstalado.'
     return
@@ -254,7 +244,7 @@ foreach ($n in $names) {
     {
         "name": "$n",
         "status": true,
-        "description": "Local Co-op",
+        "description": "Online Co-op",
         "parameters": {}
     }
 "@
@@ -266,18 +256,22 @@ foreach ($n in $names) {
         Write-Host "Ya estaba registrado: $n (archivo actualizado)"
     }
 }
-Copy-Item (Join-Path $PSScriptRoot 'extras\coop_view.html') $viewPage -Force
 # main.js del mod: el del juego + el juego en ruso si se elige (Opciones > Co-op > Language)
 $mainJs = Join-Path $jsDir 'main.js'
 if (-not (Test-Path "$mainJs.coop.bak")) { Copy-Item $mainJs "$mainJs.coop.bak" }
 Copy-Item (Join-Path $PSScriptRoot 'extras\main.js') $mainJs -Force
-# las traducciones al ruso (main.js usa la de este juego)
-$langSrc = Join-Path $PSScriptRoot 'lang'
-if (Test-Path $langSrc) {
-    $langDst = Join-Path (Split-Path $jsDir -Parent) 'lang'
-    Remove-Item $langDst -Recurse -Force -ErrorAction SilentlyContinue
-    Copy-Item $langSrc $langDst -Recurse -Force
-    Write-Host 'Russian: Options > Co-op settings > Language (the game restarts)'
+Copy-Item (Join-Path $PSScriptRoot 'extras/coop_languages.js') $jsDir -Force
+foreach($code in 'es','pt-br','fr','de'){
+    Copy-Item (Join-Path $PSScriptRoot "extras/termina-$code.json") $jsDir -Force
+}
+$langInput=Join-Path $PSScriptRoot 'extras/lang'
+if(Test-Path $langInput){
+    $langDir=Join-Path (Split-Path $jsDir -Parent) 'lang'
+    New-Item -ItemType Directory -Force -Path $langDir | Out-Null
+    foreach($pack in 'ru-fh1','ru-termina'){
+        $dest=Join-Path $langDir $pack
+        if(!(Test-Path $dest)){ Copy-Item (Join-Path $langInput $pack) $dest -Recurse }
+    }
 }
 if ($Net -eq 'host' -or $Net -eq 'join') {
     $cfg = if ($Net -eq 'host') { "{ ""role"": ""host"", ""port"": $NetPort }" } else { "{ ""role"": ""join"", ""host"": ""$NetHost"", ""port"": $NetPort }" }
@@ -286,5 +280,5 @@ if ($Net -eq 'host' -or $Net -eq 'join') {
 }
 [IO.File]::WriteAllText($pluginsJs, $text)
 Write-Host "Listo. Copia de seguridad: $bak"
-Write-Host 'Abre el juego: en el mapa X une a P2, U / Numpad 0 a P3 y Start en un mando une al siguiente jugador.'
-if (-not $NoNet) { Write-Host 'Juego en red (experimental): Opciones > Co-op > Network game... (ver NETPLAY.md)' }
+Write-Host 'Start the game and choose Host online or Join online.'
+Write-Host 'Online co-op requires one PC per player. See docs/NETPLAY.md.'

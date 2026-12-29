@@ -1,6 +1,6 @@
 # Online game (experimental)
 
-Every player plays on **their own PC with their own copy of the game**. Only the key presses travel over the network: every PC gets the keys of all players and computes exactly the same world. The host (P1) collects the keys and sends them out. Each PC shows the world with the camera on its own player.
+Each player uses their own PC. The host shares world state with guests and coordinates input from all players.
 
 [Русская версия](NETPLAY.ru.md)
 
@@ -8,12 +8,13 @@ Every player plays on **their own PC with their own copy of the game**. Only the
 
 ## Before you start
 
-- Every player needs **the game** and **the same version of the mod**. The normal installer (`install.bat`) puts the online part in too.
-- Same game version too. When someone connects, the host checks the mod version, the game version and the active plugins. If something differs, the guest sees what (e.g. *Different game version*) and is not let in.
+- Match the game, mod, active plugins and translation files on all PCs. Menu languages can differ.
+- When the game languages differ, an installed host language is selected for your next launch. Save, restart and reconnect. If the language is missing or your translations differ, install the same pack as the host.
+- When someone connects, the host checks the mod version, the game version and the active plugins. If something differs, the guest sees what (e.g. *Different game version*) and is not let in.
 - The host's party needs a companion for every guest: P2 plays party member 2, P3 member 3, and so on. A guest can also bring their own character (see below).
-- Windows asks to allow the game in the firewall the first time - press **Allow** (also for "public networks": VPN networks often count as public).
+- Play with people you trust. Keep coop_net.json private.
 
-Nothing connects by itself when the game starts: everything is done from the menu.
+You can disable the GitHub update check in co-op settings.
 
 ---
 
@@ -80,7 +81,7 @@ A guest can choose one of their **own saves** in **Bring character**. Its main c
 
 ---
 
-## What is different from playing on one PC
+## Controls and events
 
 **Menus don't pause the game.** When you open your menu, the world and the others go on; your character stands still. Several players can be in their menus at once. *Load* and *Game End* are not in the menu during an online game. Menus opened by events (shops...) still pause everybody.
 
@@ -90,7 +91,7 @@ A guest can choose one of their **own saves** in **Bring character**. Its main c
 
 **Co-op rules** (*Co-op settings*: death, revive, cheats, NPCs) are the host's too.
 
-**Keys:** keyboard and gamepads only - no mouse. `G`, `-` / `=` and `F10` work only on your own PC. **F6 / F7** (quick save plugin) work only on the host: F6 = save screen (everybody sees it as the host's menu; guests keep a copy of the save), Shift+F6 = slot 99; F7 / Shift+F7 = everybody goes to the title for a moment, the host loads, and the game starts again by itself. F9 (player windows) and F5 (reload) are off.
+**Keys:** keyboard and gamepads only - no mouse. `G` and `F10` work only on your own PC. **F6 / F7** (quick save plugin) work only on the host: F6 = save screen (everybody sees it as the host's menu; guests keep a copy of the save), Shift+F6 = slot 99; F7 / Shift+F7 = everybody goes to the title for a moment, the host loads, and the game starts again by itself. F5 (reload) is off.
 
 ---
 
@@ -98,7 +99,7 @@ A guest can choose one of their **own saves** in **Bring character**. Its main c
 
 *Battles* row in the network menu:
 
-- **Together** (default) - everybody fights, like on one PC.
+- **Together** (default) — everyone participates in battle.
 - **Separate** (experimental) - a battle is only for the player an enemy touched (or who touched it): their character and the companions they control fight; everybody else stays on the map and keeps walking. Only the fighters see the battle and hear its music - and a player who has no character now (dead, waiting), who watches it (P1's first). A battle that a story scene starting by itself begins (e.g. a boss) keeps the map waiting until it ends, as in the normal game. If you have problems with *Separate* (players out of sync, a battle that stops), the host can set **Battles: Together**.
 
 With **Separate**:
@@ -148,22 +149,13 @@ Nothing to set up on the router.
 ### Input delay
 
 Every key press travels to the host and back, so the game sends keys a few frames ahead. *Input delay* in the network menu:
-- **Auto** (default, recommended): each PC measures its ping and chooses the delay by itself (at least 3 frames, at most 20). It changes during play without any hiccup.
+- **Auto** (default, recommended): each PC measures its ping and adjusts the delay using ping and repeated frame waits (at least 3 frames, at most 20).
 - **2-15 frames**: fixed. Lower = more responsive, but if it is too low for the ping, the game runs in slow motion.
 
 Roughly: ping 30 ms -> 4 frames, ping 100 ms -> 8, ping 200 ms -> 14 (1 frame = 17 ms). With a ping over ~250 ms the game becomes hard to play. **F10** shows the ping and the current delay next to the FPS.
 
 ---
 
-## Two copies on one PC (for testing)
-
-1. Copy the whole game folder (e.g. `C:\Games\Fear2-net2`).
-2. In the copy's `package.json` change `"name": ""` to `"name": "termina-net2"` and add `"single-instance": false` (otherwise Windows opens the first copy again).
-3. Install the mod in both. In each copy set *Co-op settings > Local co-op: Off* (so the keyboard doesn't control two players). In the copy, join `127.0.0.1`.
-
-Two copies on one PC share the graphics card, so they run slower than one. On separate PCs it is smooth.
-
----
 
 ## Known limits
 
